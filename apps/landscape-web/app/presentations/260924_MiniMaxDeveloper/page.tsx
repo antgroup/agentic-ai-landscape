@@ -18,10 +18,12 @@ export default function MiniMaxDeveloperPresentationPage() {
   return (
     <InclusionPresentation
       copyEndpoint="/api/minimax-developer-presentation-copy"
+      hideControls
       initialCopy={initialCopy}
       inlineLandscapeRankings
       projects={projects}
       stats={stats}
+      whiteBackground
     />
   );
 }

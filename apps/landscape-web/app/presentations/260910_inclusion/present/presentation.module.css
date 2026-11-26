@@ -29,6 +29,11 @@
   overscroll-behavior: none;
 }
 
+.stage[data-white-background="true"] {
+  --paper: #ffffff;
+  background: #ffffff;
+}
+
 .deck {
   width: min(100vw, calc(100dvh * 16 / 9));
   height: min(100dvh, calc(100vw * 9 / 16));

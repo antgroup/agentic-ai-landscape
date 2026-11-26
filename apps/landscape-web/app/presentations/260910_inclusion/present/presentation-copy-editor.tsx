@@ -54,10 +54,12 @@ function copiesMatch(left: PresentationCopy, right: PresentationCopy) {
 export function PresentationCopyEditor({
   children,
   endpoint = "/api/inclusion-presentation-copy",
+  hidden = false,
   initialCopy,
 }: {
   children: ReactNode;
   endpoint?: string;
+  hidden?: boolean;
   initialCopy: PresentationCopy;
 }) {
   const [copy, setCopy] = useState(initialCopy);
@@ -161,7 +163,7 @@ export function PresentationCopyEditor({
   return (
     <EditorContext.Provider value={contextValue}>
       {children}
-      {canEdit ? (
+      {canEdit && !hidden ? (
         <aside
           className={styles.presentationCopyEditor}
           data-editing={editing}

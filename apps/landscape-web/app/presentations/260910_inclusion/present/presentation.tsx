@@ -121,16 +121,20 @@ function isPresentationShortcutTarget(eventTarget: EventTarget | null) {
 
 export default function InclusionPresentation({
   copyEndpoint = "/api/inclusion-presentation-copy",
+  hideControls = false,
   initialCopy,
   inlineLandscapeRankings = false,
   projects,
   stats,
+  whiteBackground = false,
 }: {
   copyEndpoint?: string;
+  hideControls?: boolean;
   initialCopy: PresentationCopy;
   inlineLandscapeRankings?: boolean;
   projects: LandscapeProject[];
   stats: InclusionResearchStats;
+  whiteBackground?: boolean;
 }) {
   const [sceneIndex, setSceneIndex] = useState(0);
   const [build, setBuild] = useState(0);
@@ -269,9 +273,14 @@ export default function InclusionPresentation({
   }
 
   return (
-    <PresentationCopyEditor endpoint={copyEndpoint} initialCopy={initialCopy}>
+    <PresentationCopyEditor
+      endpoint={copyEndpoint}
+      hidden={hideControls}
+      initialCopy={initialCopy}
+    >
       <main
         className={styles.stage}
+        data-white-background={whiteBackground}
         lang="zh-CN"
         onPointerCancel={() => {
           swipeStart.current = null;
@@ -300,39 +309,43 @@ export default function InclusionPresentation({
             />
           </div>
 
-          <nav className={styles.deckNav} aria-label="演示导航">
-            <Link href="/presentations/260910_inclusion" aria-label="返回研究报告">
-              <ArrowLeftIcon aria-hidden="true" />
-            </Link>
-            <span>{scene.chapter} · {scene.label}</span>
-            <button type="button" onClick={() => void enterFullscreen()} aria-label="全屏">
-              <Maximize2Icon aria-hidden="true" />
-            </button>
-          </nav>
+          {!hideControls ? (
+            <>
+              <nav className={styles.deckNav} aria-label="演示导航">
+                <Link href="/presentations/260910_inclusion" aria-label="返回研究报告">
+                  <ArrowLeftIcon aria-hidden="true" />
+                </Link>
+                <span>{scene.chapter} · {scene.label}</span>
+                <button type="button" onClick={() => void enterFullscreen()} aria-label="全屏">
+                  <Maximize2Icon aria-hidden="true" />
+                </button>
+              </nav>
 
-          <div className={styles.sceneDots} aria-label="跳转页面">
-            {scenes.map((item, index) => (
-              <button
-                aria-current={index === sceneIndex ? "page" : undefined}
-                aria-label={`跳转到第 ${index + 1} 页：${item.label}`}
-                data-active={index === sceneIndex}
-                key={item.id}
-                onClick={() => goToScene(index)}
-                title={item.label}
-                type="button"
-              />
-            ))}
-          </div>
+              <div className={styles.sceneDots} aria-label="跳转页面">
+                {scenes.map((item, index) => (
+                  <button
+                    aria-current={index === sceneIndex ? "page" : undefined}
+                    aria-label={`跳转到第 ${index + 1} 页：${item.label}`}
+                    data-active={index === sceneIndex}
+                    key={item.id}
+                    onClick={() => goToScene(index)}
+                    title={item.label}
+                    type="button"
+                  />
+                ))}
+              </div>
 
-          <div className={styles.pager}>
-            <button type="button" onClick={previous} disabled={sceneIndex === 0} aria-label="上一页">
-              <ChevronLeftIcon aria-hidden="true" />
-            </button>
-            <span>{String(sceneIndex + 1).padStart(2, "0")} / {String(scenes.length).padStart(2, "0")}</span>
-            <button type="button" onClick={next} disabled={sceneIndex === scenes.length - 1} aria-label="下一页">
-              <ChevronRightIcon aria-hidden="true" />
-            </button>
-          </div>
+              <div className={styles.pager}>
+                <button type="button" onClick={previous} disabled={sceneIndex === 0} aria-label="上一页">
+                  <ChevronLeftIcon aria-hidden="true" />
+                </button>
+                <span>{String(sceneIndex + 1).padStart(2, "0")} / {String(scenes.length).padStart(2, "0")}</span>
+                <button type="button" onClick={next} disabled={sceneIndex === scenes.length - 1} aria-label="下一页">
+                  <ChevronRightIcon aria-hidden="true" />
+                </button>
+              </div>
+            </>
+          ) : null}
         </section>
       </main>
     </PresentationCopyEditor>

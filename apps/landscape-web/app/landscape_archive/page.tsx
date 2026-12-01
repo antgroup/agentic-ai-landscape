@@ -4,10 +4,10 @@ import Link from "next/link";
 
 import { getLandscapeProjects } from "@/lib/landscape-data";
 
-import LandscapeLogo from "./components/landscape-logo";
-import LandscapeExplorer from "./components/landscape-explorer";
-import FloatingLandscapeNav from "./components/floating-landscape-nav";
-import styles from "./page.module.css";
+import LandscapeLogo from "../components/landscape-logo";
+import LandscapeExplorer from "../components/landscape-explorer";
+import FloatingLandscapeNav from "../components/floating-landscape-nav";
+import styles from "../page.module.css";
 
 const COMMUNITY_INITIATORS = [
   {
@@ -47,7 +47,7 @@ const COMMUNITY_INITIATORS = [
   },
 ] as const;
 
-export default function Home() {
+export default function LandscapeArchive() {
   const projects = getLandscapeProjects();
 
   return (
@@ -64,6 +64,7 @@ export default function Home() {
             <strong>Agentic AI Landscape</strong>
           </a>
           <nav className={styles.headerNav} aria-label="Primary navigation">
+            <Link href="/">New landscape</Link>
             <details className={styles.navMenu} name="primary-navigation-menu">
               <summary>
                 Releases

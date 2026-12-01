@@ -12,6 +12,13 @@ It is an interactive, OpenRank-weighted landscape for Agent Infra and Model Infr
 Projects keep their ecosystem placement while their detail cards load current
 repository and contributor signals from a protected server-side data service.
 
+The homepage is being migrated to CNCF landscape2. The previous OpenRank-weighted
+explorer is preserved at `/landscape_archive`; report and presentation routes
+remain available. See [landscape2 integration](landscape2/README.md) for the
+pinned framework version, data mapping, build steps and snapshot limitations.
+This migration uses the current selected CSV project list without refreshing
+repository metrics.
+
 ## Local development
 
 ```bash

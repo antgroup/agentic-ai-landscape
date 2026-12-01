@@ -46,3 +46,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Reproducible landscape2 build and downloaded CLI
+/.cache/landscape2/
+/public/landscape2/

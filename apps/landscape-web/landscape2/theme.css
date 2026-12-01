@@ -1,0 +1,72 @@
+/* Semantic layer colors and compact packing on top of landscape2 v1.1.0.
+   Native project controls, search and detail dialogs remain untouched. */
+[data-infra-layer="agent"] {
+  --infra-color: #cc579f;
+  --infra-tint: #fff8fc;
+}
+[data-infra-layer="model"] {
+  --infra-color: #7958cf;
+  --infra-tint: #faf8ff;
+}
+[data-infra-layer] {
+  position: relative;
+  background: var(--infra-tint);
+}
+[data-infra-layer] > [class*="catTitleTextWrapper"],
+[data-infra-layer] [class*="subcatTitle"] {
+  background-color: var(--infra-color) !important;
+}
+[data-mobile-infra] [style*="background-color"] {
+  background-color: var(--infra-color) !important;
+}
+[data-infra-layer] [class*="subcatTitle"] {
+  min-height: 36px;
+  height: auto;
+  padding: 7px 11px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+[data-infra-layer] [class*="subcatTitle"] > .text-truncate {
+  white-space: normal;
+  overflow: visible;
+}
+[data-section-heading] {
+  margin-top: 58px;
+}
+[data-section-heading]::before {
+  content: attr(data-section-heading);
+  position: absolute;
+  top: -37px;
+  left: 0;
+  color: var(--infra-color);
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+  line-height: 28px;
+}
+@media (min-width: 768px) {
+  [data-compact-grid] {
+    display: grid !important;
+    grid-template-columns: repeat(60, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    align-content: start;
+  }
+  [data-compact-grid] > .d-flex {
+    display: contents !important;
+  }
+  [data-compact-grid] > .d-flex > .col {
+    width: auto !important;
+    min-width: 0 !important;
+    grid-column: span var(--infra-span, 15);
+    border: 0 !important;
+    background: #fff;
+  }
+  [data-compact-grid] [role="list"] {
+    align-content: start;
+    min-height: 85px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-infra-layer] * { scroll-behavior: auto !important; }
+}

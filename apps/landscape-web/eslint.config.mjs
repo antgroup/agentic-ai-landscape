@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "services/insights-api/dist/**",
     "next-env.d.ts",
+    "public/landscape2/**",
+    ".cache/landscape2/**",
   ]),
 ]);
 

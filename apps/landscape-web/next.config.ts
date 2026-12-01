@@ -16,6 +16,35 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: monorepoRoot,
   },
+  async rewrites() {
+    // Serve the actual upstream SPA at /, while keeping Next.js reports,
+    // presentations and the archived explorer on their existing routes.
+    return {
+      beforeFiles: [
+        { source: "/", destination: "/landscape2/index.html" },
+        ...["assets", "data", "docs", "images", "logos", "sources"].map((directory) => ({
+          source: `/${directory}/:path*`,
+          destination: `/landscape2/${directory}/:path*`,
+        })),
+        ...["categories", "members"].map((resource) => ({
+          source: `/api/${resource}/:path*`,
+          destination: `/landscape2/api/${resource}/:path*`,
+        })),
+        { source: "/api/projects/:file(all.json|count.json)", destination: "/landscape2/api/projects/:file" },
+      ],
+      afterFiles: [
+        // Existing report fonts win; landscape2 fonts fill only missing paths.
+        { source: "/fonts/:path*", destination: "/landscape2/fonts/:path*" },
+      ],
+      fallback: [
+        ...["stats", "guide", "embed-setup", "projects-summary", "logos-preview", "screenshot"].map((route) => ({
+          source: `/${route}`,
+          destination: "/landscape2/index.html",
+        })),
+        { source: "/embed/:path*", destination: "/landscape2/embed/:path*" },
+      ],
+    };
+  },
   async headers() {
     return [
       {

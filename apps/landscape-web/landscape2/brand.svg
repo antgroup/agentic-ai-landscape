@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 48">
+  <rect x="0" y="4" width="40" height="40" rx="11" fill="#141414"/>
+  <path d="m9 31.5 6-6 5 3.5 8.5-9.5" fill="none" stroke="#f15bc8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9 35.5h21" fill="none" stroke="#7458ff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="28.5" cy="19.5" r="3.25" fill="#fff"/>
+  <text x="54" y="32" fill="#141414" font-family="Arial, sans-serif" font-size="25" font-weight="700">Agentic AI Landscape</text>
+</svg>

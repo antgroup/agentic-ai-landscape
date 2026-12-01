@@ -1,0 +1,41 @@
+{
+  "foundation": "Agentic AI",
+  "url": "https://insights.inclusion-ai.org",
+  "description": "Open-source Agent Infra and Model Infra projects, curated by Ant Open Source and InclusionAI.",
+  "colors": {
+    "color1": "rgba(112, 80, 232, 1)",
+    "color2": "rgba(224, 88, 179, 1)",
+    "color3": "rgba(112, 80, 232, 1)",
+    "color4": "rgba(30, 30, 38, 0.85)",
+    "color5": "rgba(112, 80, 232, 0.8)",
+    "color6": "rgba(192, 61, 146, 0.8)",
+    "color7": "rgba(222, 215, 244, 1)"
+  },
+  "groups": [
+    {
+      "name": "Agent & Model Infra",
+      "categories": ["Agent Application", "Agent Framework", "Agent Runtime Infra", "Model Infrastructure"]
+    },
+    {
+      "name": "Agent Infra",
+      "categories": ["Agent Application", "Agent Framework", "Agent Runtime Infra"]
+    },
+    {
+      "name": "Model Infra",
+      "categories": ["Model Infrastructure"]
+    }
+  ],
+  "header": {
+    "logo": "brand.svg",
+    "links": { "github": "https://github.com/antgroup/agentic-ai-landscape" },
+    "motd": "[Previous landscape](/landscape_archive) · [Reports](/presentations/260910_inclusion) · [Presentations](/presentations/260924_MiniMaxDeveloper)"
+  },
+  "footer": {
+    "text": "Curated by Ant Open Source & InclusionAI.",
+    "links": {
+      "github": "https://github.com/antgroup/agentic-ai-landscape",
+      "homepage": "https://insights.inclusion-ai.org"
+    }
+  },
+  "grid_items_size": "small"
+}

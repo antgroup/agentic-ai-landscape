@@ -89,3 +89,25 @@ and reported in the build output.
 
 The build itself does not publish or deploy. Review changes locally before
 committing or pushing to the production branch.
+
+## Vercel builds
+
+The upstream Linux CLI passed Ubuntu CI but did not start in the Vercel build
+environment. Vercel therefore restores the portable static-site archive
+published as an asset of GitHub Release `v2026.12.01` instead of executing the
+native CLI. The generated site is identical to the locally reviewed output.
+No compiled site bundle is committed to Git.
+
+Before deploying changes to the CSV, taxonomy, logos, settings or layout:
+
+```sh
+npm --prefix apps/landscape-web run landscape:snapshot
+```
+
+Upload the printed `.tar.gz` path to the release, then commit the updated
+`landscape2/site-snapshot.json` along with the source changes. The manifest
+contains the archive URL, SHA-256 checksum and a fingerprint of the source
+inputs. A Vercel build fails if the inputs or downloaded archive differ, so
+stale site content cannot be deployed silently. `--portable` on the generator
+can be used to test this exact restore path locally. Normal local development
+and Ubuntu CI continue to generate directly with landscape2.

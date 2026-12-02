@@ -6,6 +6,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import vm from "node:vm";
 import ts from "typescript";
+import { createSiteSnapshot, restoreSiteSnapshot } from "./landscape2-snapshot.mjs";
 
 // Use the same selector, taxonomy, ordering and display names as the archive.
 // Only build intermediates are written; the CSV remains the source of truth.
@@ -13,6 +14,11 @@ const appDir = path.resolve(import.meta.dirname, "..");
 const workDir = path.join(appDir, ".cache/landscape2");
 const outputDir = path.join(appDir, "public/landscape2");
 const version = "1.1.0";
+
+if ((process.env.VERCEL || process.argv.includes("--portable")) && !process.argv.includes("--snapshot")) {
+  await restoreSiteSnapshot(outputDir);
+  process.exit(0);
+}
 
 function loadTypeScript(relativePath) {
   const filename = path.join(appDir, relativePath);
@@ -154,7 +160,7 @@ await writeFile(path.join(workDir, "settings.json"), JSON.stringify(settings, nu
 const binary = await getBinary();
 const result = spawnSync(binary, ["--version"], { encoding: "utf8" });
 if (result.status !== 0 || result.stdout.trim() !== `landscape2 ${version}`) {
-  throw new Error(`Expected landscape2 ${version}`);
+  throw new Error(`Expected landscape2 ${version}: ${result.error?.message ?? result.stderr ?? result.stdout}`);
 }
 run(binary, [
   "build", "--data-file", path.join(workDir, "data.json"),
@@ -204,3 +210,4 @@ await writeFile(path.join(workDir, "migration.json"), JSON.stringify({
 }, null, 2));
 console.log(`landscape2 ${version}: ${projects.length} projects, ${categories.length} categories, ${categories.reduce((n, c) => n + c.subcategories.length, 0)} subcategories.`);
 if (missingLogos.length) console.warn(`Initials used for ${missingLogos.length} uncached logos: ${missingLogos.join(", ")}`);
+if (process.argv.includes("--snapshot")) await createSiteSnapshot(outputDir);

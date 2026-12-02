@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "landscape:build": "node scripts/build-landscape2.mjs",
+    "landscape:snapshot": "node scripts/build-landscape2.mjs --snapshot",
     "predev": "npm run landscape:build",
     "predev:local": "npm run landscape:build",
     "prebuild": "npm run landscape:build",

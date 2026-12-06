@@ -1,0 +1,192 @@
+{
+  ":companies/antgroup/akernel": {
+    "name": "AKernel",
+    "repo": "inclusionAI/AKernel",
+    "local": true,
+    "categories": [
+      "development_sandboxes",
+      "compute_and_scheduling"
+    ],
+    "description": "Programmable datacenter-scale infrastructure for agents and sandbox resources."
+  },
+  ":companies/antgroup/kata_container": {
+    "name": "Kata Containers",
+    "repo": "kata-containers/kata-containers",
+    "categories": [
+      "development_sandboxes"
+    ],
+    "description": "Lightweight virtual machines for workload isolation."
+  },
+  ":companies/antgroup/asterinas": {
+    "name": "Asterinas",
+    "repo": "asterinas/asterinas",
+    "categories": [
+      "development_sandboxes"
+    ],
+    "description": "A memory-safe, Linux-compatible system foundation for isolated workloads."
+  },
+  ":companies/antgroup/kcl_lang": {
+    "name": "KCL",
+    "repo": "kcl-lang/kcl",
+    "categories": [
+      "cloud_native_configuration"
+    ],
+    "foundation": ":foundations/linux_foundation/cncf",
+    "description": "A configuration language and constraint checker for cloud-native resources."
+  },
+  ":companies/alibaba/dragonfly": {
+    "name": "Dragonfly",
+    "repo": "dragonflyoss/dragonfly",
+    "categories": [
+      "serving_artifacts_and_distribution"
+    ],
+    "foundation": ":foundations/linux_foundation/cncf",
+    "description": "Peer-to-peer distribution and acceleration for images and model artifacts."
+  },
+  ":companies/antgroup/modelpack": {
+    "name": "ModelPack",
+    "repo": "modelpack/model-spec",
+    "categories": [
+      "serving_artifacts_and_distribution"
+    ],
+    "foundation": ":foundations/linux_foundation/cncf",
+    "description": "An open standard for packaging and distributing AI models as OCI artifacts."
+  },
+  ":companies/antgroup/sofarpc": {
+    "name": "SOFARPC",
+    "repo": "sofastack/sofa-rpc",
+    "local": true,
+    "categories": [
+      "protocols_and_interoperability"
+    ],
+    "description": "A general-purpose Java RPC framework for distributed service communication."
+  },
+  ":companies/antgroup/geaflow": {
+    "name": "Apache GeaFlow",
+    "repo": "apache/geaflow",
+    "categories": [
+      "data_processing"
+    ],
+    "foundation": ":foundations/apache",
+    "description": "A distributed streaming graph computing engine in the Apache Incubator."
+  },
+  ":companies/antgroup/seekdb": {
+    "name": "seekdb",
+    "repo": "oceanbase/seekdb",
+    "categories": [
+      "memory_knowledge_and_context"
+    ],
+    "description": "A search database combining vector, text, and structured data retrieval."
+  },
+  ":companies/antgroup/vsag": {
+    "name": "VSAG",
+    "repo": "antgroup/vsag",
+    "categories": [
+      "memory_knowledge_and_context"
+    ],
+    "description": "A vector indexing library for similarity search."
+  },
+  ":companies/antgroup/areal": {
+    "name": "AReaL",
+    "repo": "areal-project/AReaL",
+    "categories": [
+      "post_train_rl_and_environments"
+    ],
+    "description": "An agent-focused reinforcement learning framework for LLM post-training."
+  },
+  ":companies/antgroup/torch_turbo": {
+    "name": "TorchTurbo",
+    "repo": "inclusionAI/TorchTurbo",
+    "local": true,
+    "categories": [
+      "post_train_supervised_fine_tuning"
+    ],
+    "description": "A supernode-native engine for distributed model post-training."
+  },
+  ":companies/antgroup/dfactory": {
+    "name": "dFactory",
+    "repo": "inclusionAI/dFactory",
+    "local": true,
+    "categories": [
+      "post_train_supervised_fine_tuning"
+    ],
+    "description": "A toolkit for fine-tuning diffusion language models."
+  },
+  ":companies/antgroup/cula": {
+    "name": "cuLA",
+    "repo": "inclusionAI/cuLA",
+    "local": true,
+    "categories": [
+      "pre_train_compiler_and_accelerator"
+    ],
+    "description": "CUDA kernels for linear attention variants."
+  },
+  ":companies/antgroup/aspec": {
+    "name": "ASpec",
+    "repo": "inclusionAI/ASpec",
+    "local": true,
+    "categories": [
+      "post_train_supervised_fine_tuning"
+    ],
+    "description": "A training framework for speculative decoding draft models."
+  },
+  ":companies/antgroup/powercontext": {
+    "name": "PowerContext",
+    "repo": "oceanbase/powercontext",
+    "local": true,
+    "categories": [
+      "memory_knowledge_and_context"
+    ],
+    "description": "Reusable context and persistent memory for agents and harnesses."
+  },
+  ":companies/alibaba/opensumi": {
+    "name": "OpenSumi",
+    "repo": "opensumi/core",
+    "categories": [
+      "agentic_coding"
+    ],
+    "description": "A framework for building AI-native IDEs."
+  },
+  ":companies/antgroup/ant_design_x": {
+    "name": "Ant Design X",
+    "repo": "ant-design/x",
+    "categories": [
+      "agent_interfaces"
+    ],
+    "description": "React components for building agent and AI user interfaces."
+  },
+  ":companies/antgroup/dbgpt": {
+    "name": "DB-GPT",
+    "repo": "eosphoros-ai/DB-GPT",
+    "categories": [
+      "workflow_and_agent_builders"
+    ],
+    "description": "An open-source platform for building data agents."
+  },
+  ":companies/antgroup/sandboxd": {
+    "name": "sandboxd",
+    "repo": "inclusionAI/sandboxd",
+    "local": true,
+    "categories": [
+      "development_sandboxes"
+    ],
+    "description": "A runtime daemon for managing sandbox lifecycle and resources."
+  },
+  ":companies/antgroup/ai_vision": {
+    "name": "Ant AI Vision",
+    "repo": "antgroup/ai-vision",
+    "local": true,
+    "categories": [
+      "observability_and_evaluation"
+    ],
+    "description": "Self-hosted observability and diagnostics for agent sessions, model usage, and memory."
+  },
+  ":companies/antgroup/tongsuo": {
+    "name": "Tongsuo",
+    "repo": "Tongsuo-Project/Tongsuo",
+    "categories": [
+      "security_and_trust"
+    ],
+    "description": "A cryptography and secure communication library for infrastructure workloads."
+  }
+}

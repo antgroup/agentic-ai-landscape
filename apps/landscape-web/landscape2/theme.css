@@ -29,6 +29,7 @@
 [data-infra-layer] [class*="subcatTitle"] > .text-truncate {
   white-space: normal;
   overflow: visible;
+  overflow-wrap: anywhere;
 }
 [data-section-heading] {
   margin-top: 58px;
@@ -41,13 +42,13 @@
   color: var(--infra-color);
   font-size: 23px;
   font-weight: 750;
-  letter-spacing: -0.5px;
   line-height: 28px;
 }
-@media (min-width: 768px) {
+@media (min-width: 992px) {
   [data-compact-grid] {
+    --infra-items-padding: 8px;
     display: grid !important;
-    grid-template-columns: repeat(60, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 4px;
     padding: 4px;
     align-content: start;
@@ -56,16 +57,114 @@
     display: contents !important;
   }
   [data-compact-grid] > .d-flex > .col {
-    width: auto !important;
+    width: var(--infra-width, 100%) !important;
     min-width: 0 !important;
-    grid-column: span var(--infra-span, 15);
+    grid-column: 1;
+    grid-row: var(--infra-row, auto);
+    margin-left: var(--infra-offset, 0px);
+    align-self: stretch;
     border: 0 !important;
     background: #fff;
   }
   [data-compact-grid] [role="list"] {
     align-content: start;
-    min-height: 85px;
+    align-items: start;
+    grid-auto-rows: minmax(var(--card-size-height), max-content);
   }
+  [data-compact-grid] [role="listitem"] button[class*="cardContent"] img {
+    width: 72%;
+    height: 62%;
+    object-fit: contain;
+  }
+  [data-compact-grid] [class*="itemsContainer"] {
+    padding: var(--infra-items-padding);
+  }
+}
+[data-compact-grid] [role="list"] > [role="listitem"].bigCard {
+  width: var(--card-size-width);
+  height: var(--card-size-width);
+}
+[data-compact-grid] .bigCard,
+[id^="card_"] > [role="list"] > :is(.bigCard, [data-foundation-tile]) {
+  --infra-foundation-caption-height: 15px;
+  grid-column: auto;
+  grid-row: auto;
+}
+[role="list"] > [role="listitem"].bigCard [class*="legend"],
+[data-foundation-caption] {
+  font-size: .64rem;
+  font-weight: 600;
+  height: var(--infra-foundation-caption-height, 15px);
+  line-height: 12px;
+  padding: 0 .15rem;
+  text-transform: none !important;
+}
+[data-compact-grid] [role="listitem"].bigCard [class*="cardContent"],
+[id^="card_"] > [role="list"] > :is(.bigCard, [data-foundation-tile]) [class*="cardContent"] {
+  padding: 0 2px var(--infra-foundation-caption-height);
+}
+[data-compact-grid] [role="listitem"].bigCard button[class*="cardContent"] img,
+[id^="card_"] > [role="list"] > [role="listitem"]:is(.bigCard, [data-foundation-tile]) img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (max-width: 991.98px) {
+  [id^="card_"] > [role="list"] {
+    --infra-mobile-tile-height: 72px;
+    grid-template-columns: repeat(auto-fill, minmax(91px, 1fr));
+    grid-auto-rows: minmax(var(--infra-mobile-tile-height), max-content);
+    align-items: start;
+    gap: 7px;
+  }
+  [id^="card_"] > [role="list"] > [role="listitem"] {
+    width: 100%;
+    height: var(--infra-mobile-tile-height);
+  }
+  [id^="card_"] > [role="list"] > [role="listitem"]:is(.bigCard, [data-foundation-tile]) {
+    aspect-ratio: 1;
+    height: auto;
+  }
+  [id^="card_"] > [role="list"] [role="listitem"] button {
+    padding: 5px;
+  }
+  [id^="card_"] > [role="list"] [role="listitem"] img {
+    width: 72%;
+    height: 62%;
+    object-fit: contain;
+  }
+  [id^="card_"] [data-foundation-tile] {
+    border: 2px solid var(--infra-color, #7958cf);
+  }
+  [id^="card_"] [data-foundation-tile] > button {
+    position: relative;
+  }
+  [data-foundation-caption] {
+    position: absolute;
+    inset: auto 0 0;
+    background: #f6f3fa;
+    border-top: 1px solid var(--infra-color, #7958cf);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+[role="listitem"][data-antgroup-tile] {
+  order: 1;
+  outline: 1px solid #1766d8;
+  outline-offset: -1px;
+}
+[data-antgroup-caption] {
+  position: absolute;
+  inset: auto 1px 1px;
+  height: 13px;
+  color: #fff;
+  background: #155ac1;
+  font-size: .64rem;
+  font-weight: 650;
+  line-height: 13px;
+  text-align: center;
+  pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
   [data-infra-layer] * { scroll-behavior: auto !important; }

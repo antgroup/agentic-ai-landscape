@@ -34,6 +34,24 @@ Important variables used by `weekly_update.py`:
 - `DINGTALK_WEBHOOK`
 - `DINGTALK_SECRET`
 
+## Monthly Landscape OpenRank
+
+The monthly Landscape OpenRank refresh is independent of the weekly report.
+Run it locally with:
+
+```bash
+python3 scripts/refresh_opendigger_openrank.py
+```
+
+It matches GitHub repository IDs to OpenDigger's public export index, preserves
+existing columns, and writes the latest complete month plus a trailing 12-month
+Global OpenRank trend.
+The `Monthly OpenDigger OpenRank` workflow runs on the 3rd and 7th of each month.
+When the CSV changes, it publishes the matching portable site archive to the
+existing Landscape release, verifies that the archive can be restored, and
+opens a review PR with the CSV and archive manifest. It uses the existing
+`WEEKLY_GITHUB_TOKEN` secret when configured.
+
 ## Generate Report Only
 
 Use this to test the weekly report without publishing, creating a PR, or sending DingTalk.

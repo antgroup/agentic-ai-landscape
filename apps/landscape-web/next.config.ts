@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", "localhost", "10.71.15.140"],
   outputFileTracingRoot: monorepoRoot,
   outputFileTracingIncludes: {
+    "/api/landscape-live/**": ["./public/landscape2/index.html"],
     "/*": [
       "../../data/agentic-ai-projects.csv",
       "../../insights/260912_open_collaboration_ai/report/web-copy.json",
@@ -17,20 +18,18 @@ const nextConfig: NextConfig = {
     root: monorepoRoot,
   },
   async rewrites() {
-    // Serve the actual upstream SPA at /, while keeping Next.js reports,
-    // presentations and the archived explorer on their existing routes.
+    // Serve the upstream landscape2 app with its live data datasets.
     return {
       beforeFiles: [
-        { source: "/", destination: "/landscape2/index.html" },
+        { source: "/", destination: "/api/landscape-live/shell" },
+        { source: "/data/:file(base.json|full.json|stats.json|embed_[^/]+[.]json)", destination: "/api/landscape-live/data/:file" },
+        { source: "/api/categories/:path*", destination: "/api/landscape-live/data/categories/:path*" },
         ...["assets", "data", "docs", "images", "logos", "sources"].map((directory) => ({
           source: `/${directory}/:path*`,
           destination: `/landscape2/${directory}/:path*`,
         })),
-        ...["categories", "members"].map((resource) => ({
-          source: `/api/${resource}/:path*`,
-          destination: `/landscape2/api/${resource}/:path*`,
-        })),
-        { source: "/api/projects/:file(all.json|count.json)", destination: "/landscape2/api/projects/:file" },
+        { source: "/api/members/:path*", destination: "/landscape2/api/members/:path*" },
+        { source: "/api/projects/:file(all.json|count.json)", destination: "/api/landscape-live/data/projects/:file" },
       ],
       afterFiles: [
         // Existing report fonts win; landscape2 fonts fill only missing paths.
@@ -39,7 +38,7 @@ const nextConfig: NextConfig = {
       fallback: [
         ...["stats", "guide", "embed-setup", "projects-summary", "logos-preview", "screenshot"].map((route) => ({
           source: `/${route}`,
-          destination: "/landscape2/index.html",
+          destination: "/api/landscape-live/shell",
         })),
         { source: "/embed/:path*", destination: "/landscape2/embed/:path*" },
       ],

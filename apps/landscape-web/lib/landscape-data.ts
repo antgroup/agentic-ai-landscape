@@ -232,13 +232,16 @@ const PROJECT_NAME_OVERRIDES: Record<string, string> = {
 };
 
 function latestOpenrank(record: Record<string, string>) {
-  return nullableNumber(record.openrank_2608) ?? nullableNumber(record.openrank_2607);
+  const field = Object.keys(record).filter((key) => /^openrank_\d{4}$/.test(key)).sort().at(-1);
+  return field ? nullableNumber(record[field]) : null;
 }
 
 function latestOpenrankTrend(record: Record<string, string>) {
-  return parseTrend(
-    record.openrank_trend_2509_2608 || record.openrank_trend_2508_2607,
-  );
+  const field = Object.keys(record)
+    .filter((key) => /^openrank_trend_\d{4}_\d{4}$/.test(key))
+    .sort((a, b) => a.slice(-4).localeCompare(b.slice(-4)) || a.localeCompare(b))
+    .at(-1);
+  return field ? parseTrend(record[field]) : [];
 }
 
 function parseCsv(source: string) {

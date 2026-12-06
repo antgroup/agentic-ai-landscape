@@ -141,7 +141,7 @@ for (const p of projects) {
         selection_caveat: p.selectionCaveat,
         created_at: p.createdAt,
         pushed_at: p.pushedAt,
-        metrics_source: "Existing repository CSV snapshot; not refreshed during migration",
+        metrics_source: "OpenDigger Global OpenRank and Landscape repository CSV",
       },
     },
   });
@@ -198,7 +198,7 @@ baseData.header.motd = baseData.header.motd.replace(
 await writeFile(indexPath, html
   .replace(statsAssignment, `window.statsDS = ${JSON.stringify(stats)};`)
   .replace(baseAssignment, () => `window.baseDS = ${JSON.stringify(baseData)};`)
-  .replace('</head>', '<link rel="stylesheet" href="/landscape2/theme.css?v=2"><script src="/landscape2/layout.js?v=2" defer></script></head>'));
+  .replace('</head>', '<link rel="stylesheet" href="/landscape2/theme.css?v=12"><script src="/landscape2/layout.js?v=8" defer></script></head>'));
 await copyFile(path.join(appDir, "landscape2/theme.css"), path.join(outputDir, "theme.css"));
 await copyFile(path.join(appDir, "landscape2/layout.js"), path.join(outputDir, "layout.js"));
 await writeFile(path.join(workDir, "migration.json"), JSON.stringify({

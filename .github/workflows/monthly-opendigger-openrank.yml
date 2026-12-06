@@ -1,0 +1,75 @@
+name: Monthly OpenDigger OpenRank
+
+on:
+  schedule:
+    # 10:00 Asia/Shanghai on the 3rd and 7th of each month.
+    - cron: "0 2 3,7 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: monthly-opendigger-openrank
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.WEEKLY_GITHUB_TOKEN || github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/landscape-web/package-lock.json
+      - name: Refresh public OpenRank
+        run: python scripts/refresh_opendigger_openrank.py
+      - name: Open a data review PR
+        env:
+          GH_TOKEN: ${{ secrets.WEEKLY_GITHUB_TOKEN || github.token }}
+        run: |
+          if git diff --quiet -- data/agentic-ai-projects.csv; then
+            echo "The Landscape CSV is up to date."
+            exit 0
+          fi
+          month="$(python -c 'import csv,re; fields=next(csv.reader(open("data/agentic-ai-projects.csv"))); print(max(f[-4:] for f in fields if re.fullmatch(r"openrank_[0-9]{4}",f)))')"
+          prefix="codex/opendigger-openrank-$month"
+          branch="$prefix-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          existing="$(gh pr list --base main --state open --json headRefName \
+            --jq "map(select(.headRefName | startswith(\"$prefix-\"))) | length")"
+          if [ "$existing" -gt 0 ]; then
+            echo "A review PR already exists for $month."
+            exit 0
+          fi
+          npm --prefix apps/landscape-web ci
+          npm --prefix apps/landscape-web run landscape:snapshot
+          manifest="apps/landscape-web/landscape2/site-snapshot.json"
+          url="$(jq -r .url "$manifest")"
+          filename="${url##*/}"
+          release_path="${url%/*}"
+          release="${release_path##*/}"
+          archive="apps/landscape-web/.cache/landscape2/releases/$filename"
+          assets="$(gh release view "$release" --json assets --jq '.assets[].name')"
+          if ! printf '%s\n' "$assets" | grep -Fxq "$filename"; then
+            gh release upload "$release" "$archive"
+          fi
+          npm --prefix apps/landscape-web run landscape:build -- --portable
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add data/agentic-ai-projects.csv "$manifest"
+          git commit -s -m "Refresh OpenDigger OpenRank ($month)"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Refresh OpenDigger OpenRank ($month)" \
+            --body "Refresh monthly Global OpenRank from the OpenDigger public exports. A missing month is left blank in the score column and null in the trend."

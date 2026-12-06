@@ -1,6 +1,38 @@
 /* A small layout adapter; project cards and application behavior are upstream. */
 (() => {
+  const featuredByName = new Map((window.baseDS?.items ?? []).filter((item) => item.featured?.label)
+    .map((item) => [item.name, item.featured.label]));
+  const antGroupByName = new Map((window.baseDS?.items ?? []).filter((item) => item.antGroup)
+    .map((item) => [item.name, item.antGroup]));
+  const shortFoundation = { 'PyTorch Foundation': 'PyTorch', 'Farama Foundation': 'Farama', 'Linux Foundation': 'Linux Fdn.' };
   let pending = false;
+
+  function allocate(counts, minimumColumns, budget) {
+    // Give each category enough columns for the shortest shared row height.
+    let spans;
+    for (let height = 1; height <= Math.max(...counts); height += 1) {
+      spans = counts.map((count) => Math.max(minimumColumns, Math.ceil(count / height)));
+      if (spans.reduce((sum, span) => sum + span, 0) <= budget) break;
+    }
+    const unused = budget - spans.reduce((sum, span) => sum + span, 0);
+    const total = counts.reduce((sum, count) => sum + count, 0);
+    let countSoFar = 0;
+    return spans.map((span, index) => {
+      const before = Math.round(unused * countSoFar / total);
+      countSoFar += counts[index];
+      return span + Math.round(unused * countSoFar / total) - before;
+    });
+  }
+
+  function fitTiles(list, target, aspect, gap) {
+    // Every ordinary project uses the same size at the current viewport/zoom.
+    // Let the grid change its column count rather than resizing each category.
+    const tile = Math.round(target);
+    list.style.setProperty('--card-size-width', `${tile}px`);
+    list.style.setProperty('--card-size-height', `${Math.round(tile * aspect)}px`);
+    list.style.setProperty('--card-gap', `${gap}px`);
+  }
+
   function arrange() {
     pending = false;
     const seen = new Map();
@@ -20,27 +52,49 @@
         .filter((column) => column.querySelector('[class*="subcatTitle"]'));
       if (!columns.length) return;
       grid.dataset.compactGrid = '';
-      const width = grid.getBoundingClientRect().width;
+      const style = getComputedStyle(grid);
+      const width = grid.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       if (width < 1) return;
-      const maxColumns = Math.max(1, Math.min(5, Math.floor(width / 225)));
+      const gap = parseFloat(style.columnGap) || 0;
+      const baseTile = parseFloat(style.getPropertyValue('--card-size-width')) || 65;
+      const aspect = (parseFloat(style.getPropertyValue('--card-size-height')) || 60) / baseTile;
+      const tile = Math.round(baseTile * 0.88 * Math.min(1.42, Math.max(1, (document.documentElement.clientWidth - 96) / 1340)));
+      const tileGap = parseFloat(style.getPropertyValue('--card-gap')) || 5;
+      const padding = parseFloat(style.getPropertyValue('--infra-items-padding')) || 8;
+      const minimumColumns = 2;
+      const minimumWidth = Math.max(156, minimumColumns * tile + tileGap + padding * 2);
+      const maxColumns = Math.max(1, Math.min(width >= 1800 ? 4 : 3, Math.floor((width + gap) / (minimumWidth + gap))));
       const rows = Math.ceil(columns.length / maxColumns);
       let cursor = 0;
+      const tilesToFit = [];
       for (let row = 0; row < rows; row += 1) {
         const size = Math.floor(columns.length / rows) + (row < columns.length % rows ? 1 : 0);
         const batch = columns.slice(cursor, cursor + size);
-        const counts = batch.map((column) => Math.max(1, column.querySelectorAll('[role="listitem"]').length));
-        const total = counts.reduce((a, b) => a + b, 0);
-        const minimum = Math.min(Math.floor(60 / size), Math.ceil(60 * 190 / width));
-        const remaining = 60 - minimum * size;
-        const raw = counts.map((count) => minimum + remaining * count / total);
-        const spans = raw.map(Math.floor);
-        let extra = 60 - spans.reduce((a, b) => a + b, 0);
-        const order = raw.map((value, index) => ({ index, fraction: value - spans[index] }))
-          .sort((a, b) => b.fraction - a.fraction);
-        for (const { index } of order) { if (extra-- > 0) spans[index] += 1; }
-        batch.forEach((column, index) => column.style.setProperty('--infra-span', spans[index]));
+        const lists = batch.map((column) => column.querySelector('[role="list"]'));
+        const counts = lists.map((list) => Math.max(1, list?.children.length ?? 0));
+        // Allocate whole tile columns, not fractional category widths. Share
+        // the sub-tile remainder across internal gaps instead of leaving a
+        // tall empty strip at the right edge of each category.
+        const slots = Math.max(size * minimumColumns, Math.floor(
+          (width - gap * (size - 1) - padding * 2 * size + tileGap * size) / (tile + tileGap),
+        ));
+        const spans = allocate(counts, minimumColumns, slots);
+        const internalGaps = slots - size;
+        const fittedGap = internalGaps > 0
+          ? (width - gap * (size - 1) - padding * 2 * size - slots * tile) / internalGaps
+          : tileGap;
+        let offset = 0;
+        batch.forEach((column, index) => {
+          const columnWidth = spans[index] * tile + (spans[index] - 1) * fittedGap + padding * 2;
+          column.style.setProperty('--infra-row', row + 1);
+          column.style.setProperty('--infra-width', `${columnWidth}px`);
+          column.style.setProperty('--infra-offset', `${offset}px`);
+          offset += columnWidth + gap;
+          if (lists[index]) tilesToFit.push([lists[index], fittedGap]);
+        });
         cursor += size;
       }
+      tilesToFit.forEach(([list, fittedGap]) => fitTiles(list, tile, aspect, fittedGap));
     });
     // Native mobile sections use stable category IDs rather than side titles.
     document.querySelectorAll('[id^="card_agent-"], [id^="card_model-infrastructure--"]').forEach((section) => {
@@ -54,12 +108,46 @@
         heading.dataset.mobileInfra = '';
       }
     });
+    document.querySelectorAll('[id^="card_"] > [role="list"] > [role="listitem"] > button[aria-label^="Open "]').forEach((button) => {
+      const name = button.getAttribute('aria-label').slice(5, -5);
+      const label = featuredByName.get(name);
+      if (!label || button.querySelector('[data-foundation-caption]')) return;
+      button.parentElement.dataset.foundationTile = '';
+      const caption = document.createElement('span');
+      caption.dataset.foundationCaption = '';
+      caption.textContent = shortFoundation[label] ?? label;
+      caption.title = label;
+      button.append(caption);
+    });
+    document.querySelectorAll('main .bigCard [class*="legend"]').forEach((caption) => {
+      const label = caption.title || caption.textContent;
+      if (!shortFoundation[label] || caption.title) return;
+      caption.title = label;
+      caption.setAttribute('aria-label', label);
+      caption.textContent = shortFoundation[label];
+    });
+    document.querySelectorAll('[data-compact-grid] [role="listitem"], [id^="card_"] > [role="list"] > [role="listitem"]').forEach((tile) => {
+      if (tile.hasAttribute('data-antgroup-tile')) return;
+      const name = tile.getAttribute('aria-label') ??
+        tile.querySelector('button[aria-label^="Open "]')?.getAttribute('aria-label')?.slice(5, -5) ??
+        tile.querySelector('img[alt$=" logo"]')?.alt.slice(0, -5);
+      const ant = antGroupByName.get(name);
+      if (!ant) return;
+      tile.dataset.antgroupTile = '';
+      const caption = document.createElement('span');
+      caption.dataset.antgroupCaption = '';
+      caption.textContent = 'antgroup';
+      if (ant.foundations.length) caption.title = ['antgroup', ...ant.foundations].join(' · ');
+      tile.append(caption);
+    });
   }
   function schedule() {
     if (!pending) { pending = true; requestAnimationFrame(arrange); }
   }
   const start = () => {
-    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver((records) => {
+      if (records.some(({ type, target }) => type === 'childList' || /\bzoom-\d+\b/.test(target.className))) schedule();
+    }).observe(document.body, { childList: true, subtree: true, attributeFilter: ['class'] });
     window.addEventListener('resize', schedule);
     schedule();
   };

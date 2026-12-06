@@ -1,0 +1,955 @@
+diff --git a/labeled_data/companies/alibaba/index.yml b/labeled_data/companies/alibaba/index.yml
+index 1cfa480..5ed9339 100644
+--- a/labeled_data/companies/alibaba/index.yml
++++ b/labeled_data/companies/alibaba/index.yml
+@@ -34,6 +34,7 @@ data:
+     - nacos
+     - noslate
+     - ocm
++    - open_code_review
+     - open_messaging
+     - openkraken
+     - openkruise
+diff --git a/labeled_data/companies/alibaba/open_code_review.yml b/labeled_data/companies/alibaba/open_code_review.yml
+new file mode 100644
+index 0000000..a5eacdd
+--- /dev/null
++++ b/labeled_data/companies/alibaba/open_code_review.yml
+@@ -0,0 +1,11 @@
++name: "Open Code Review"
++description: "Code review tool that combines deterministic checks and a language model agent."
++description_zh: "结合确定性检查与大模型智能体的代码审查工具。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 1241960226
++          name: alibaba/open-code-review
+diff --git a/labeled_data/companies/bytedance/coze_loop.yml b/labeled_data/companies/bytedance/coze_loop.yml
+new file mode 100644
+index 0000000..0141206
+--- /dev/null
++++ b/labeled_data/companies/bytedance/coze_loop.yml
+@@ -0,0 +1,11 @@
++name: "Coze Loop"
++description: "Agent development platform for debugging, evaluation and production monitoring."
++description_zh: "面向智能体调试、评估和生产监控的开发平台。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 1007406267
++          name: coze-dev/coze-loop
+diff --git a/labeled_data/companies/bytedance/index.yml b/labeled_data/companies/bytedance/index.yml
+index 7ecb517..bb5d966 100644
+--- a/labeled_data/companies/bytedance/index.yml
++++ b/labeled_data/companies/bytedance/index.yml
+@@ -7,6 +7,7 @@ data:
+     - bytees
+     - cloudwego
+     - coze
++    - coze_loop
+     - deer_flow
+     - lark
+     - lark_cli
+diff --git a/labeled_data/companies/databricks/index.yml b/labeled_data/companies/databricks/index.yml
+index 1a950f2..25d67fa 100644
+--- a/labeled_data/companies/databricks/index.yml
++++ b/labeled_data/companies/databricks/index.yml
+@@ -5,6 +5,7 @@ data:
+     - delta_lake
+     - mlflow
+     - neon
++    - omnigent
+     - spark
+     - unity_catalog
+   platforms:
+diff --git a/labeled_data/companies/databricks/omnigent.yml b/labeled_data/companies/databricks/omnigent.yml
+new file mode 100644
+index 0000000..d5db8a9
+--- /dev/null
++++ b/labeled_data/companies/databricks/omnigent.yml
+@@ -0,0 +1,11 @@
++name: "Omnigent"
++description: "Framework for running and orchestrating multiple agent harnesses across environments."
++description_zh: "在不同环境中运行和编排多种智能体 harness 的框架。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 1266212515
++          name: omnigent-ai/omnigent
+diff --git a/labeled_data/companies/google/index.yml b/labeled_data/companies/google/index.yml
+index 2bb9b26..e00b922 100644
+--- a/labeled_data/companies/google/index.yml
++++ b/labeled_data/companies/google/index.yml
+@@ -23,6 +23,7 @@ data:
+     - keras
+     - knative
+     - kubeflow
++    - mcp_toolbox
+     - opentelemetry
+     - openxla
+     - tensorflow
+diff --git a/labeled_data/companies/google/mcp_toolbox.yml b/labeled_data/companies/google/mcp_toolbox.yml
+new file mode 100644
+index 0000000..d46883c
+--- /dev/null
++++ b/labeled_data/companies/google/mcp_toolbox.yml
+@@ -0,0 +1,11 @@
++name: "MCP Toolbox for Databases"
++description: "MCP server that exposes configured database operations as agent tools."
++description_zh: "将已配置的数据库操作作为智能体工具提供的 MCP 服务端。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 812044182
++          name: googleapis/mcp-toolbox
+diff --git a/labeled_data/companies/microsoft/agent_lightning.yml b/labeled_data/companies/microsoft/agent_lightning.yml
+new file mode 100644
+index 0000000..c98a7c0
+--- /dev/null
++++ b/labeled_data/companies/microsoft/agent_lightning.yml
+@@ -0,0 +1,11 @@
++name: "Agent Lightning"
++description: "Toolkit that trains agents and optimizes agent workflows from execution traces."
++description_zh: "利用执行轨迹训练智能体并优化其工作流程的工具包。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 1004147641
++          name: microsoft/agent-lightning
+diff --git a/labeled_data/companies/microsoft/fara.yml b/labeled_data/companies/microsoft/fara.yml
+new file mode 100644
+index 0000000..fa4a6f7
+--- /dev/null
++++ b/labeled_data/companies/microsoft/fara.yml
+@@ -0,0 +1,11 @@
++name: "Fara"
++description: "Family of vision-language models for computer-use agents."
++description_zh: "面向计算机操作智能体的视觉语言模型系列。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 1085876386
++          name: microsoft/fara
+diff --git a/labeled_data/companies/microsoft/index.yml b/labeled_data/companies/microsoft/index.yml
+index 1b60b69..98da9d5 100644
+--- a/labeled_data/companies/microsoft/index.yml
++++ b/labeled_data/companies/microsoft/index.yml
+@@ -4,11 +4,13 @@ type: Company
+ data:
+   labels:
+     - agent_framework
++    - agent_lightning
+     - autogen
+     - azure
+     - dapr
+     - deepspeed
+     - dotnet
++    - fara
+     - fluentui
+     - fluid_framework
+     - graphrag
+@@ -22,6 +24,7 @@ data:
+     - power_toys
+     - powershell
+     - semantic_kernel
++    - skill_opt
+     - vcpkg
+     - vscode
+   platforms:
+diff --git a/labeled_data/companies/microsoft/skill_opt.yml b/labeled_data/companies/microsoft/skill_opt.yml
+new file mode 100644
+index 0000000..f53359b
+--- /dev/null
++++ b/labeled_data/companies/microsoft/skill_opt.yml
+@@ -0,0 +1,11 @@
++name: "SkillOpt"
++description: "Optimizer that uses task trajectories to improve reusable agent skills."
++description_zh: "利用任务轨迹优化可复用智能体技能的工具。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 1232669890
++          name: microsoft/SkillOpt
+diff --git a/labeled_data/companies/nvidia/cudf.yml b/labeled_data/companies/nvidia/cudf.yml
+index f018225..e076dcc 100644
+--- a/labeled_data/companies/nvidia/cudf.yml
++++ b/labeled_data/companies/nvidia/cudf.yml
+@@ -8,4 +8,4 @@ data:
+       type: Code Hosting
+       repos:
+         - id: 90506918
+-          name: rapidsai/cudf
++          name: NVIDIA/cudf
+diff --git a/labeled_data/companies/nvidia/index.yml b/labeled_data/companies/nvidia/index.yml
+index cd46e17..73fa46a 100644
+--- a/labeled_data/companies/nvidia/index.yml
++++ b/labeled_data/companies/nvidia/index.yml
+@@ -6,11 +6,14 @@ data:
+     - cudf
+     - cutlass
+     - dynamo
++    - isaac_gr00t
+     - megatron
+     - model_optimizer
+     - nccl
+     - nemo
+     - nemo_rl
++    - openshell
++    - skill_spector
+     - tensorrt
+     - transformer_engine
+     - triton
+diff --git a/labeled_data/companies/nvidia/isaac_gr00t.yml b/labeled_data/companies/nvidia/isaac_gr00t.yml
+new file mode 100644
+index 0000000..3d53ad3
+--- /dev/null
++++ b/labeled_data/companies/nvidia/isaac_gr00t.yml
+@@ -0,0 +1,11 @@
++name: "Isaac GR00T"
++description: "Robotics foundation model family with training and deployment tooling."
++description_zh: "包含训练与部署工具的机器人基础模型系列。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 946829547
++          name: NVIDIA/Isaac-GR00T
+diff --git a/labeled_data/companies/nvidia/nemo.yml b/labeled_data/companies/nvidia/nemo.yml
+index 8199dd4..3cb7073 100644
+--- a/labeled_data/companies/nvidia/nemo.yml
++++ b/labeled_data/companies/nvidia/nemo.yml
+@@ -8,7 +8,7 @@ data:
+       type: Code Hosting
+       repos:
+         - id: 200722670
+-          name: NVIDIA/NeMo
++          name: NVIDIA-NeMo/Speech
+         - id: 629494390
+           name: NVIDIA/NeMo-Guardrails
+         - id: 585626839
+diff --git a/labeled_data/companies/nvidia/openshell.yml b/labeled_data/companies/nvidia/openshell.yml
+new file mode 100644
+index 0000000..fa061ca
+--- /dev/null
++++ b/labeled_data/companies/nvidia/openshell.yml
+@@ -0,0 +1,11 @@
++name: "OpenShell"
++description: "Agent runtime for policy-controlled sandboxed execution, contributed by NVIDIA to CNCF."
++description_zh: "NVIDIA 发起并贡献给 CNCF 的智能体运行时，提供执行隔离和策略控制。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 1166129534
++          name: ai-openshell/openshell
+diff --git a/labeled_data/companies/nvidia/skill_spector.yml b/labeled_data/companies/nvidia/skill_spector.yml
+new file mode 100644
+index 0000000..08ce36a
+--- /dev/null
++++ b/labeled_data/companies/nvidia/skill_spector.yml
+@@ -0,0 +1,11 @@
++name: "SkillSpector"
++description: "Security scanner that checks agent skills for risks before installation."
++description_zh: "在安装前检查智能体技能安全风险的扫描工具。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 1187630119
++          name: NVIDIA/SkillSpector
+diff --git a/labeled_data/companies/vercel/eve.yml b/labeled_data/companies/vercel/eve.yml
+new file mode 100644
+index 0000000..37b7cda
+--- /dev/null
++++ b/labeled_data/companies/vercel/eve.yml
+@@ -0,0 +1,11 @@
++name: "Eve"
++description: "TypeScript framework for agents with durable workflows, tools and sandboxed execution."
++description_zh: "支持持久化工作流、工具调用和隔离执行的 TypeScript 智能体框架。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 1271113810
++          name: vercel/eve
+diff --git a/labeled_data/companies/vercel/index.yml b/labeled_data/companies/vercel/index.yml
+index 3c51865..fbcdc43 100644
+--- a/labeled_data/companies/vercel/index.yml
++++ b/labeled_data/companies/vercel/index.yml
+@@ -4,6 +4,7 @@ data:
+   labels:
+     - agent_browser
+     - ai
++    - eve
+     - next
+   platforms:
+     - name: GitHub
+diff --git a/labeled_data/foundations/linux_foundation/cncf/index.yml b/labeled_data/foundations/linux_foundation/cncf/index.yml
+index 7b9ea44..09070cf 100644
+--- a/labeled_data/foundations/linux_foundation/cncf/index.yml
++++ b/labeled_data/foundations/linux_foundation/cncf/index.yml
+@@ -44,6 +44,7 @@ data:
+     - ':companies/microsoft/dapr'
+     - ':companies/microsoft/keda'
+     - ':companies/nirmata/kyverno'
++    - ':companies/nvidia/openshell'
+     - ':companies/okta/openfga'
+     - ':companies/pingcap/chaos_mesh'
+     - ':companies/pingcap/tikv'
+diff --git a/labeled_data/projects/avante_nvim.yml b/labeled_data/projects/avante_nvim.yml
+index c8107fc..995081c 100644
+--- a/labeled_data/projects/avante_nvim.yml
++++ b/labeled_data/projects/avante_nvim.yml
+@@ -8,4 +8,4 @@ data:
+       type: Code Hosting
+       repos:
+         - id: 842586148
+-          name: yetone/avante.nvim
++          name: avante-corp/avante.nvim
+diff --git a/labeled_data/projects/codebase_memory_mcp.yml b/labeled_data/projects/codebase_memory_mcp.yml
+new file mode 100644
+index 0000000..6932112
+--- /dev/null
++++ b/labeled_data/projects/codebase_memory_mcp.yml
+@@ -0,0 +1,11 @@
++name: "Codebase Memory MCP"
++description: "Local code intelligence server that exposes a persistent code graph through MCP."
++description_zh: "通过 MCP 提供持久代码图谱的本地代码分析服务。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 1166102148
++          name: DeusData/codebase-memory-mcp
+diff --git a/labeled_data/projects/flue.yml b/labeled_data/projects/flue.yml
+new file mode 100644
+index 0000000..fd83f9c
+--- /dev/null
++++ b/labeled_data/projects/flue.yml
+@@ -0,0 +1,11 @@
++name: "Flue"
++description: "Framework for defining and running sandboxed agents."
++description_zh: "用于定义和运行隔离环境中智能体的框架。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 1152451571
++          name: withastro/flue
+diff --git a/labeled_data/projects/graphify.yml b/labeled_data/projects/graphify.yml
+new file mode 100644
+index 0000000..73722cc
+--- /dev/null
++++ b/labeled_data/projects/graphify.yml
+@@ -0,0 +1,11 @@
++name: "Graphify"
++description: "Tool that builds a queryable knowledge graph from code and supporting documents."
++description_zh: "将代码及相关文档构建为可查询知识图谱的工具。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 1200597263
++          name: Graphify-Labs/graphify
+diff --git a/labeled_data/projects/olmocr.yml b/labeled_data/projects/olmocr.yml
+new file mode 100644
+index 0000000..b0968b8
+--- /dev/null
++++ b/labeled_data/projects/olmocr.yml
+@@ -0,0 +1,11 @@
++name: "olmOCR"
++description: "Allen Institute for AI toolkit for converting PDFs into text for model datasets."
++description_zh: "Allen Institute for AI 开发的工具，用于从 PDF 提取文本以构建模型数据集。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 858798469
++          name: allenai/olmocr
+diff --git a/labeled_data/projects/omlx.yml b/labeled_data/projects/omlx.yml
+new file mode 100644
+index 0000000..c8ea041
+--- /dev/null
++++ b/labeled_data/projects/omlx.yml
+@@ -0,0 +1,11 @@
++name: "oMLX"
++description: "Local inference server for Apple Silicon with request batching and persistent caching."
++description_zh: "面向 Apple Silicon 的本地推理服务，支持请求批处理和持久缓存。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 1157171418
++          name: jundot/omlx
+diff --git a/labeled_data/projects/openclaude.yml b/labeled_data/projects/openclaude.yml
+index 2180a7a..f229e7e 100644
+--- a/labeled_data/projects/openclaude.yml
++++ b/labeled_data/projects/openclaude.yml
+@@ -8,4 +8,4 @@ data:
+       type: Code Hosting
+       repos:
+         - id: 1197990888
+-          name: Gitlawb/openclaude
++          name: Twigpine/openclaude
+diff --git a/labeled_data/projects/openwork.yml b/labeled_data/projects/openwork.yml
+new file mode 100644
+index 0000000..e39566d
+--- /dev/null
++++ b/labeled_data/projects/openwork.yml
+@@ -0,0 +1,11 @@
++name: "OpenWork"
++description: "Desktop assistant for delegating local work to coding and automation agents."
++description_zh: "将本地工作委托给编码与自动化智能体的桌面助手。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 1133911335
++          name: different-ai/openwork
+diff --git a/labeled_data/projects/spring_ai.yml b/labeled_data/projects/spring_ai.yml
+new file mode 100644
+index 0000000..4a4e488
+--- /dev/null
++++ b/labeled_data/projects/spring_ai.yml
+@@ -0,0 +1,11 @@
++name: "Spring AI"
++description: "Framework for integrating models, tools and retrieval into Spring applications."
++description_zh: "为 Spring 应用集成模型、工具和检索能力的框架。"
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 659402878
++          name: spring-projects/spring-ai
+diff --git a/labeled_data/technology/agentic_ai/agent_infra/agent_interfaces.yml b/labeled_data/technology/agentic_ai/agent_infra/agent_interfaces.yml
+new file mode 100644
+index 0000000..bbecfe9
+--- /dev/null
++++ b/labeled_data/technology/agentic_ai/agent_infra/agent_interfaces.yml
+@@ -0,0 +1,8 @@
++name: Agent interfaces
++name_zh: 智能体交互界面
++type: Tech-2
++data:
++  labels:
++    - ':companies/antgroup/ant_design_x'
++    - ':companies/huggingface/gradio'
++    - ':companies/snowflake/streamlit'
+diff --git a/labeled_data/technology/agentic_ai/agent_infra/agentic_coding.yml b/labeled_data/technology/agentic_ai/agent_infra/agentic_coding.yml
+index 7b7192c..b85044a 100644
+--- a/labeled_data/technology/agentic_ai/agent_infra/agentic_coding.yml
++++ b/labeled_data/technology/agentic_ai/agent_infra/agentic_coding.yml
+@@ -6,12 +6,14 @@ data:
+     - ':companies/alibaba/qwen_code'
+     - ':companies/all_hands_ai/openhands'
+     - ':companies/anomaly/opencode'
++    - ':companies/antgroup/neovateai'
+     - ':companies/anthropic/claude_code'
+     - ':companies/atomgit/atomcode'
+     - ':companies/block/goose'
+     - ':companies/bytedance/trae_agent'
+     - ':companies/cline/cline'
+     - ':companies/codebuff/freebuff'
++    - ':companies/continue/continue'
+     - ':companies/deepseek/dsh_superagent_prototype'
+     - ':companies/github/copilot_cli'
+     - ':companies/google/gemini_cli'
+@@ -20,12 +22,18 @@ data:
+     - ':companies/kilo/kilocode'
+     - ':companies/minimax/minimax_code'
+     - ':companies/mistral_ai/mistral_vibe'
++    - ':companies/moonshot/kimi_cli'
+     - ':companies/moonshot/kimi_code'
+     - ':companies/openai/codex'
++    - ':companies/tabbyml/tabby'
+     - ':companies/warp/warp'
+     - ':companies/xai/grok_build'
+     - ':companies/zhipu/zcode'
++    - ':projects/aider'
++    - ':projects/avante_nvim'
++    - ':projects/crush'
+     - ':projects/deepseek_tui'
++    - ':projects/openclaude'
+     - ':projects/pi_mono'
+     - ':universities/hku/deepcode'
+     - ':universities/princeton/mini_swe_agent'
+diff --git a/labeled_data/technology/agentic_ai/agent_infra/chatbot_workspaces.yml b/labeled_data/technology/agentic_ai/agent_infra/chatbot_workspaces.yml
+index 8a7c6f4..e1847cb 100644
+--- a/labeled_data/technology/agentic_ai/agent_infra/chatbot_workspaces.yml
++++ b/labeled_data/technology/agentic_ai/agent_infra/chatbot_workspaces.yml
+@@ -2,6 +2,14 @@ name: Chatbot workspaces
+ type: Tech-2
+ data:
+   labels:
++    - ':companies/mintplex_labs/anything_llm'
++    - ':projects/chatboxai'
+     - ':projects/cherry_studio'
++    - ':projects/langchain_chatchat'
+     - ':projects/librechat'
++    - ':projects/nextchat'
+     - ':projects/open_webui'
++    - ':projects/perplexica'
++    - ':projects/scira'
++    - ':projects/sillytavern'
++    - ':projects/text_generation_webui'
+diff --git a/labeled_data/technology/agentic_ai/agent_infra/code_first_frameworks.yml b/labeled_data/technology/agentic_ai/agent_infra/code_first_frameworks.yml
+index fdfd7e0..906f22e 100644
+--- a/labeled_data/technology/agentic_ai/agent_infra/code_first_frameworks.yml
++++ b/labeled_data/technology/agentic_ai/agent_infra/code_first_frameworks.yml
+@@ -3,6 +3,7 @@ type: Tech-2
+ data:
+   labels:
+     - ':companies/agno/agno'
++    - ':companies/alibaba/agent_scope'
+     - ':companies/copilotkit/copilotkit'
+     - ':companies/crewai/crewai'
+     - ':companies/daily/pipecat'
+@@ -11,6 +12,16 @@ data:
+     - ':companies/jetbrains/koog'
+     - ':companies/langchain/langchain'
+     - ':companies/livekit/agents'
++    - ':companies/llamaindex/llamaindex'
+     - ':companies/microsoft/agent_framework'
++    - ':companies/microsoft/autogen'
++    - ':companies/microsoft/semantic_kernel'
++    - ':companies/openai/openai_agents_python'
+     - ':companies/pydantic/pydantic_ai'
+     - ':companies/vercel/ai'
++    - ':companies/vercel/eve'
++    - ':projects/eliza'
++    - ':projects/flue'
++    - ':projects/haystack'
++    - ':projects/openfang'
++    - ':projects/spring_ai'
+diff --git a/labeled_data/technology/agentic_ai/agent_infra/coding_workflows_and_harnesses.yml b/labeled_data/technology/agentic_ai/agent_infra/coding_workflows_and_harnesses.yml
+index cecc2a9..0115fec 100644
+--- a/labeled_data/technology/agentic_ai/agent_infra/coding_workflows_and_harnesses.yml
++++ b/labeled_data/technology/agentic_ai/agent_infra/coding_workflows_and_harnesses.yml
+@@ -3,7 +3,9 @@ type: Tech-2
+ data:
+   labels:
+     - ':communities/herdr/herdr'
++    - ':companies/alibaba/open_code_review'
+     - ':companies/amazon/cli_agent_orchestrator'
++    - ':companies/databricks/omnigent'
+     - ':companies/deepseek/deepseek_harness'
+     - ':companies/deepseek/dsh_superagent_prototype'
+     - ':companies/github/spec_kit'
+@@ -12,7 +14,15 @@ data:
+     - ':companies/paradev/paradev'
+     - ':companies/pingdotgg/t3code'
+     - ':companies/zhipu/zcode'
++    - ':projects/autoresearch'
++    - ':projects/beads'
+     - ':projects/cc_switch'
+     - ':projects/everything_claude_code'
++    - ':projects/oh_my_claudecode'
++    - ':projects/oh_my_codex'
+     - ':projects/oh_my_opencode'
++    - ':projects/openspec'
++    - ':projects/rtk'
+     - ':projects/superpowers'
++    - ':projects/the_pr_agent'
++    - ':projects/vibe_kanban'
+diff --git a/labeled_data/technology/agentic_ai/agent_infra/development_sandboxes.yml b/labeled_data/technology/agentic_ai/agent_infra/development_sandboxes.yml
+index a326a55..d7880d3 100644
+--- a/labeled_data/technology/agentic_ai/agent_infra/development_sandboxes.yml
++++ b/labeled_data/technology/agentic_ai/agent_infra/development_sandboxes.yml
+@@ -4,5 +4,7 @@ data:
+   labels:
+     - ':companies/alibaba/opensandbox'
+     - ':companies/coder/coder'
++    - ':companies/dagger/dagger'
+     - ':companies/daytona/daytona'
++    - ':companies/nvidia/openshell'
+     - ':foundations/linux_foundation/cncf/agent_sandbox'
+diff --git a/labeled_data/technology/agentic_ai/agent_infra/index.yml b/labeled_data/technology/agentic_ai/agent_infra/index.yml
+index 1f2ce13..4bd550b 100644
+--- a/labeled_data/technology/agentic_ai/agent_infra/index.yml
++++ b/labeled_data/technology/agentic_ai/agent_infra/index.yml
+@@ -2,6 +2,7 @@ name: Agent Infra
+ type: Tech-1
+ data:
+   labels:
++    - agent_interfaces
+     - agentic_coding
+     - chatbot_workspaces
+     - code_first_frameworks
+diff --git a/labeled_data/technology/agentic_ai/agent_infra/memory_knowledge_and_context.yml b/labeled_data/technology/agentic_ai/agent_infra/memory_knowledge_and_context.yml
+index b3c88e0..31088df 100644
+--- a/labeled_data/technology/agentic_ai/agent_infra/memory_knowledge_and_context.yml
++++ b/labeled_data/technology/agentic_ai/agent_infra/memory_knowledge_and_context.yml
+@@ -4,11 +4,27 @@ data:
+   labels:
+     - ':companies/antgroup/seekdb'
+     - ':companies/bytedance/openviking'
++    - ':companies/chroma/chroma'
+     - ':companies/cognee/cognee'
+     - ':companies/headroomlabs/headroom'
+     - ':companies/infiniflow/ragflow'
++    - ':companies/lancedb/lancedb'
+     - ':companies/mem0/mem0'
++    - ':companies/microsoft/graphrag'
++    - ':companies/nevamind_ai/memu'
++    - ':companies/qdrant/qdrant'
++    - ':companies/siyuan_note/siyuan_note'
++    - ':companies/supabase/supabase'
+     - ':companies/supermemory/supermemory'
++    - ':companies/upstash/context7'
+     - ':companies/vectorize_io/hindsight'
++    - ':companies/vespa/vespa'
++    - ':companies/weaviate/weaviate'
+     - ':companies/zilliz/milvus'
++    - ':projects/claude_mem'
++    - ':projects/codebase_memory_mcp'
+     - ':projects/edgeever'
++    - ':projects/graphify'
++    - ':projects/letta_ai'
++    - ':projects/mempalace'
++    - ':projects/pgvector'
+diff --git a/labeled_data/technology/agentic_ai/agent_infra/multi_agent_orchestration.yml b/labeled_data/technology/agentic_ai/agent_infra/multi_agent_orchestration.yml
+index 89bc135..7aa16a9 100644
+--- a/labeled_data/technology/agentic_ai/agent_infra/multi_agent_orchestration.yml
++++ b/labeled_data/technology/agentic_ai/agent_infra/multi_agent_orchestration.yml
+@@ -4,12 +4,16 @@ data:
+   labels:
+     - ':companies/amazon/cli_agent_orchestrator'
+     - ':companies/bytedance/deer_flow'
++    - ':companies/camel_ai/camel'
++    - ':companies/camel_ai/owl'
++    - ':companies/foundationagents/metagpt'
+     - ':companies/huawei/openjiuwen'
+     - ':companies/jcode/jcode'
+     - ':companies/mastra/mastra'
+     - ':companies/openai/symphony'
+     - ':companies/paradev/paradev'
+     - ':companies/stablyai/orca'
++    - ':projects/hive'
+     - ':projects/multica'
+     - ':projects/paperclip'
+     - ':universities/hku/deepcode'
+diff --git a/labeled_data/technology/agentic_ai/agent_infra/observability_and_evaluation.yml b/labeled_data/technology/agentic_ai/agent_infra/observability_and_evaluation.yml
+index 93b29b2..9f3e4a7 100644
+--- a/labeled_data/technology/agentic_ai/agent_infra/observability_and_evaluation.yml
++++ b/labeled_data/technology/agentic_ai/agent_infra/observability_and_evaluation.yml
+@@ -3,6 +3,8 @@ type: Tech-2
+ data:
+   labels:
+     - ':companies/arize/phoenix'
++    - ':companies/bytedance/coze_loop'
+     - ':companies/comet_ml/opik'
+     - ':companies/langfuse/langfuse'
++    - ':companies/nvidia/skill_spector'
+     - ':companies/promptfoo/promptfoo'
+diff --git a/labeled_data/technology/agentic_ai/agent_infra/personal_ai_assistants.yml b/labeled_data/technology/agentic_ai/agent_infra/personal_ai_assistants.yml
+index 9f2ed34..49bbd81 100644
+--- a/labeled_data/technology/agentic_ai/agent_infra/personal_ai_assistants.yml
++++ b/labeled_data/technology/agentic_ai/agent_infra/personal_ai_assistants.yml
+@@ -3,9 +3,15 @@ type: Tech-2
+ data:
+   labels:
+     - ':companies/alibaba/qwenpaw'
++    - ':companies/foundationagents/openmanus'
+     - ':companies/lobehub/lobe_chat'
++    - ':companies/mindverse/second_me'
+     - ':companies/nousresearch/hermes_agent'
+     - ':projects/astrbot'
++    - ':projects/autogpt'
++    - ':projects/eigent'
+     - ':projects/openclaw'
++    - ':projects/openwork'
++    - ':projects/xiaozhi_esp32'
+     - ':projects/zeroclaw'
+     - ':universities/hku/nanobot'
+diff --git a/labeled_data/technology/agentic_ai/agent_infra/tools_web_and_computer_use.yml b/labeled_data/technology/agentic_ai/agent_infra/tools_web_and_computer_use.yml
+index f84fd36..598124b 100644
+--- a/labeled_data/technology/agentic_ai/agent_infra/tools_web_and_computer_use.yml
++++ b/labeled_data/technology/agentic_ai/agent_infra/tools_web_and_computer_use.yml
+@@ -5,7 +5,11 @@ data:
+     - ':companies/alibaba/page_agent'
+     - ':companies/browser_use/browser_use'
+     - ':companies/bytedance/lark_cli'
++    - ':companies/composio/composio'
+     - ':companies/firecrawl/firecrawl'
++    - ':companies/google/mcp_toolbox'
++    - ':companies/microsoft/omniparser'
+     - ':companies/trycua/cua'
+     - ':companies/vercel/agent_browser'
+     - ':companies/zhipu/open_autoglm'
++    - ':projects/searxng'
+diff --git a/labeled_data/technology/agentic_ai/agent_infra/workflow_and_agent_builders.yml b/labeled_data/technology/agentic_ai/agent_infra/workflow_and_agent_builders.yml
+index 4da7095..95e397f 100644
+--- a/labeled_data/technology/agentic_ai/agent_infra/workflow_and_agent_builders.yml
++++ b/labeled_data/technology/agentic_ai/agent_infra/workflow_and_agent_builders.yml
+@@ -3,10 +3,12 @@ type: Tech-2
+ data:
+   labels:
+     - ':companies/activepieces/activepieces'
++    - ':companies/antgroup/dbgpt'
+     - ':companies/datastax/langflow'
+     - ':companies/dify_ai/dify'
+     - ':companies/fit2cloud/maxkb'
+     - ':companies/huanjiyun/fastgpt'
+     - ':companies/huawei/openjiuwen'
+     - ':companies/n8n/n8n'
++    - ':companies/stackblitz/bolt.new'
+     - ':companies/workday/flowiseai'
+diff --git a/labeled_data/technology/agentic_ai/index.yml b/labeled_data/technology/agentic_ai/index.yml
+index 57ffce1..c165e28 100644
+--- a/labeled_data/technology/agentic_ai/index.yml
++++ b/labeled_data/technology/agentic_ai/index.yml
+@@ -3,8 +3,9 @@ name_zh: Agentic AI
+ type: Tech-0
+ meta:
+   source: https://github.com/antgroup/agentic-ai-landscape/blob/main/data/agentic-ai-projects.csv
+-  selection: keep/add
++  selection: all landscape CSV repositories
+ data:
+   labels:
+     - agent_infra
++    - large_models
+     - model_infra
+diff --git a/labeled_data/technology/agentic_ai/large_models/computer_use_and_robotics.yml b/labeled_data/technology/agentic_ai/large_models/computer_use_and_robotics.yml
+new file mode 100644
+index 0000000..5cb79ae
+--- /dev/null
++++ b/labeled_data/technology/agentic_ai/large_models/computer_use_and_robotics.yml
+@@ -0,0 +1,7 @@
++name: Computer use and robotics models
++name_zh: 计算机操作与机器人模型
++type: Tech-2
++data:
++  labels:
++    - ':companies/microsoft/fara'
++    - ':companies/nvidia/isaac_gr00t'
+diff --git a/labeled_data/technology/agentic_ai/large_models/index.yml b/labeled_data/technology/agentic_ai/large_models/index.yml
+new file mode 100644
+index 0000000..40f2164
+--- /dev/null
++++ b/labeled_data/technology/agentic_ai/large_models/index.yml
+@@ -0,0 +1,6 @@
++name: Large Models
++name_zh: 大模型
++type: Tech-1
++data:
++  labels:
++    - computer_use_and_robotics
+diff --git a/labeled_data/technology/agentic_ai/model_infra/compute_and_scheduling.yml b/labeled_data/technology/agentic_ai/model_infra/compute_and_scheduling.yml
+index 15fb3f0..e3a93dc 100644
+--- a/labeled_data/technology/agentic_ai/model_infra/compute_and_scheduling.yml
++++ b/labeled_data/technology/agentic_ai/model_infra/compute_and_scheduling.yml
+@@ -2,6 +2,8 @@ name: Compute & scheduling
+ type: Tech-2
+ data:
+   labels:
++    - ':companies/alibaba/koordinator'
++    - ':companies/anaconda/dask'
+     - ':companies/databricks/spark'
+     - ':companies/huawei/volcano'
+     - ':foundations/linux_foundation/lfai/kserve'
+diff --git a/labeled_data/technology/agentic_ai/model_infra/data_governance.yml b/labeled_data/technology/agentic_ai/model_infra/data_governance.yml
+index 31b5f2b..f6cd7a1 100644
+--- a/labeled_data/technology/agentic_ai/model_infra/data_governance.yml
++++ b/labeled_data/technology/agentic_ai/model_infra/data_governance.yml
+@@ -5,6 +5,7 @@ data:
+     - ':companies/alibaba/paimon'
+     - ':companies/collate/openmetadata'
+     - ':companies/databricks/delta_lake'
++    - ':companies/databricks/unity_catalog'
+     - ':companies/datastrato/gravitino'
+     - ':companies/linkedin/datahub'
+     - ':companies/netflix/iceberg'
+diff --git a/labeled_data/technology/agentic_ai/model_infra/data_integration.yml b/labeled_data/technology/agentic_ai/model_infra/data_integration.yml
+index 9398c46..c325387 100644
+--- a/labeled_data/technology/agentic_ai/model_infra/data_integration.yml
++++ b/labeled_data/technology/agentic_ai/model_infra/data_integration.yml
+@@ -4,5 +4,14 @@ data:
+   labels:
+     - ':companies/airbnb/airflow'
+     - ':companies/airbyte/airbyte'
++    - ':companies/dagster_labs/dagster'
++    - ':companies/data_chain/data_chain'
++    - ':companies/fivetran/dbt'
+     - ':companies/ibm/docling'
+     - ':companies/microsoft/markitdown'
++    - ':companies/nvidia/cudf'
++    - ':companies/prefect/prefect'
++    - ':companies/unstructured/unstructured'
++    - ':companies/zipstack/unstract'
++    - ':projects/marimo'
++    - ':projects/olmocr'
+diff --git a/labeled_data/technology/agentic_ai/model_infra/index.yml b/labeled_data/technology/agentic_ai/model_infra/index.yml
+index f18f6a2..00fe663 100644
+--- a/labeled_data/technology/agentic_ai/model_infra/index.yml
++++ b/labeled_data/technology/agentic_ai/model_infra/index.yml
+@@ -7,6 +7,7 @@ data:
+     - data_integration
+     - data_labeling
+     - model_api_gateways
++    - multimodal_generation_workflows
+     - post_train_rl_and_environments
+     - post_train_supervised_fine_tuning
+     - pre_train_compiler_and_accelerator
+diff --git a/labeled_data/technology/agentic_ai/model_infra/model_api_gateways.yml b/labeled_data/technology/agentic_ai/model_infra/model_api_gateways.yml
+index a3da12a..2943cd3 100644
+--- a/labeled_data/technology/agentic_ai/model_infra/model_api_gateways.yml
++++ b/labeled_data/technology/agentic_ai/model_infra/model_api_gateways.yml
+@@ -5,4 +5,6 @@ data:
+     - ':communities/omniroute/omniroute'
+     - ':companies/alibaba/higress'
+     - ':companies/berriai/litellm'
++    - ':projects/cli_proxy_api'
+     - ':projects/new_api'
++    - ':projects/one_api'
+diff --git a/labeled_data/technology/agentic_ai/model_infra/multimodal_generation_workflows.yml b/labeled_data/technology/agentic_ai/model_infra/multimodal_generation_workflows.yml
+new file mode 100644
+index 0000000..d4c0a96
+--- /dev/null
++++ b/labeled_data/technology/agentic_ai/model_infra/multimodal_generation_workflows.yml
+@@ -0,0 +1,8 @@
++name: Multimodal generation workflows
++name_zh: 多模态生成工作流
++type: Tech-2
++data:
++  labels:
++    - ':projects/comfyui'
++    - ':projects/stable_diffusion_webui'
++    - ':projects/voicebox'
+diff --git a/labeled_data/technology/agentic_ai/model_infra/post_train_rl_and_environments.yml b/labeled_data/technology/agentic_ai/model_infra/post_train_rl_and_environments.yml
+index f975666..2ff2b3d 100644
+--- a/labeled_data/technology/agentic_ai/model_infra/post_train_rl_and_environments.yml
++++ b/labeled_data/technology/agentic_ai/model_infra/post_train_rl_and_environments.yml
+@@ -8,7 +8,11 @@ data:
+     - ':companies/horizon_robotics/holomotion'
+     - ':companies/huggingface/openenv'
+     - ':companies/huggingface/trl'
++    - ':companies/microsoft/agent_lightning'
++    - ':companies/microsoft/skill_opt'
+     - ':companies/nvidia/nemo_rl'
+     - ':companies/unitree/unitree_rl_gym'
+     - ':companies/unitree/unitree_rl_lab'
++    - ':foundations/farama/gymnasium'
++    - ':projects/openrlhf'
+     - ':projects/rlinf'
+diff --git a/labeled_data/technology/agentic_ai/model_infra/pre_train_evaluation_and_observability.yml b/labeled_data/technology/agentic_ai/model_infra/pre_train_evaluation_and_observability.yml
+index ff97f57..172d722 100644
+--- a/labeled_data/technology/agentic_ai/model_infra/pre_train_evaluation_and_observability.yml
++++ b/labeled_data/technology/agentic_ai/model_infra/pre_train_evaluation_and_observability.yml
+@@ -4,3 +4,5 @@ data:
+   labels:
+     - ':companies/coreweave/wandb'
+     - ':companies/databricks/mlflow'
++    - ':companies/openai/parameter_golf'
++    - ':institutions/sh_ai_lab/opencompass'
+diff --git a/labeled_data/technology/agentic_ai/model_infra/pre_train_framework_and_parallel.yml b/labeled_data/technology/agentic_ai/model_infra/pre_train_framework_and_parallel.yml
+index 8c9a3f1..0f43f78 100644
+--- a/labeled_data/technology/agentic_ai/model_infra/pre_train_framework_and_parallel.yml
++++ b/labeled_data/technology/agentic_ai/model_infra/pre_train_framework_and_parallel.yml
+@@ -2,9 +2,14 @@ name: Pre-Train · Framework & parallel
+ type: Tech-2
+ data:
+   labels:
++    - ':companies/apple/mlx'
+     - ':companies/baidu/paddle'
+     - ':companies/google/jax'
++    - ':companies/google/keras'
+     - ':companies/google/tensorflow'
++    - ':companies/hpc_ai/colossalai'
+     - ':companies/meta/pytorch'
+     - ':companies/microsoft/deepspeed'
+     - ':companies/nvidia/megatron'
++    - ':companies/nvidia/nccl'
++    - ':companies/nvidia/nemo'
+diff --git a/labeled_data/technology/agentic_ai/model_infra/pre_train_robotics_infra.yml b/labeled_data/technology/agentic_ai/model_infra/pre_train_robotics_infra.yml
+index df6beb1..b3371eb 100644
+--- a/labeled_data/technology/agentic_ai/model_infra/pre_train_robotics_infra.yml
++++ b/labeled_data/technology/agentic_ai/model_infra/pre_train_robotics_infra.yml
+@@ -9,3 +9,4 @@ data:
+     - ':companies/unitree/unitree_mujoco'
+     - ':companies/unitree/unitree_rl_gym'
+     - ':companies/unitree/unitree_rl_lab'
++    - ':projects/genesis'
+diff --git a/labeled_data/technology/agentic_ai/model_infra/serving_deploy.yml b/labeled_data/technology/agentic_ai/model_infra/serving_deploy.yml
+index dad2a46..e4d879e 100644
+--- a/labeled_data/technology/agentic_ai/model_infra/serving_deploy.yml
++++ b/labeled_data/technology/agentic_ai/model_infra/serving_deploy.yml
+@@ -3,6 +3,11 @@ type: Tech-2
+ data:
+   labels:
+     - ':communities/llm_d/llm_d'
++    - ':companies/bentoml/bentoml'
+     - ':companies/fit2cloud/1panel'
++    - ':companies/gpustack/gpustack'
++    - ':companies/mckinsey/mlrun'
++    - ':companies/nomic/gpt4all'
+     - ':companies/nvidia/dynamo'
+     - ':companies/ollama/ollama'
++    - ':companies/redhat/ramalama'
+diff --git a/labeled_data/technology/agentic_ai/model_infra/serving_inference.yml b/labeled_data/technology/agentic_ai/model_infra/serving_inference.yml
+index ecbe5c7..5009a46 100644
+--- a/labeled_data/technology/agentic_ai/model_infra/serving_inference.yml
++++ b/labeled_data/technology/agentic_ai/model_infra/serving_inference.yml
+@@ -4,10 +4,20 @@ data:
+   labels:
+     - ':communities/lmcache/lmcache'
+     - ':companies/ggml.ai/llama.cpp'
++    - ':companies/huggingface/text_generation_inference'
+     - ':companies/intel/openvino'
++    - ':companies/lmsys/fastchat'
+     - ':companies/microsoft/onnxruntime'
++    - ':companies/modular/modular'
+     - ':companies/nvidia/tensorrt'
++    - ':companies/nvidia/triton'
+     - ':companies/xorbits/xinference'
++    - ':institutions/sh_ai_lab/internlm/lmdeploy'
++    - ':projects/mistral_rs'
++    - ':projects/mlc_llm'
++    - ':projects/omlx'
++    - ':universities/thu/kvcache/ktransformers'
++    - ':universities/thu/kvcache/mooncake'
+     - ':universities/uc_berkeley/sglang'
+     - ':universities/uc_berkeley/vllm'
+     - ':universities/uc_berkeley/vllm_omni'

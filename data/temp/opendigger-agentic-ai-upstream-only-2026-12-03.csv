@@ -1,0 +1,87 @@
+repo_id,upstream_repo,opendigger_sections
+1128204614,1jehuang/jcode,agent_infra/agentic_coding; agent_infra/multi_agent_orchestration
+145325821,apache/airflow-ci,model_infra/data_integration
+321691041,apache/airflow-ci-infra,model_infra/data_integration
+275569071,apache/airflow-client-go,model_infra/data_integration
+275569146,apache/airflow-client-java,model_infra/data_integration
+275569232,apache/airflow-client-python,model_infra/data_integration
+277102849,apache/airflow-helm-unittest,model_infra/data_integration
+234144956,apache/airflow-on-k8s-operator,model_infra/data_integration
+277115802,apache/airflow-openldap,model_infra/data_integration
+276681643,apache/airflow-pgbouncer-exporter,model_infra/data_integration
+164198539,apache/airflow-site,model_infra/data_integration
+729035162,apache/gravitino-playground,model_infra/data_governance
+822589505,apache/gravitino-site,model_infra/data_governance
+795242557,apache/hudi-rs,model_infra/data_governance
+892508157,apache/iceberg-cpp,model_infra/data_governance
+431255738,apache/iceberg-docs,model_infra/data_governance
+677260678,apache/iceberg-go,model_infra/data_governance
+677260606,apache/iceberg-python,model_infra/data_governance
+669011066,apache/iceberg-rust,model_infra/data_governance
+1102985952,apache/iceberg-terraform,model_infra/data_governance
+621641138,apache/incubator-paimon-presto,model_infra/data_governance
+616498071,apache/incubator-paimon-shade,model_infra/data_governance
+621641242,apache/incubator-paimon-trino,model_infra/data_governance
+614190527,apache/incubator-paimon-website,model_infra/data_governance
+662901192,apache/incubator-paimon-webui,model_infra/data_governance
+647220570,apache/spark-connect-go,model_infra/compute_and_scheduling
+548730031,apache/spark-docker,model_infra/compute_and_scheduling
+779091052,apache/spark-kubernetes-operator,model_infra/compute_and_scheduling
+63044524,apache/spark-website,model_infra/compute_and_scheduling
+1214086123,atomgit-atomcode/atomcode,agent_infra/agentic_coding
+1028432181,awslabs/cli-agent-orchestrator,agent_infra/coding_workflows_and_harnesses; agent_infra/multi_agent_orchestration
+1028704198,build-with-groq/groq-code-cli,agent_infra/agentic_coding
+1001452682,bytedance/trae-agent,agent_infra/agentic_coding
+826515105,CodebuffAI/freebuff,agent_infra/agentic_coding
+1137711311,codewhale-hq/Codewhale,agent_infra/agentic_coding
+946763772,comet-ml/opik-mcp,agent_infra/observability_and_evaluation
+1107049003,comet-ml/opik-springai-demo,agent_infra/observability_and_evaluation
+1095674064,comet-ml/opik-video-datasets,agent_infra/observability_and_evaluation
+1440705679,deepseek-ai/dsh-superagent-prototype,agent_infra/agentic_coding; agent_infra/coding_workflows_and_harnesses
+983246568,HKUDS/DeepCode,agent_infra/agentic_coding; agent_infra/multi_agent_orchestration
+178459453,HorizonRobotics/alf,model_infra/post_train_rl_and_environments
+1000014156,HorizonRobotics/EmbodiedGen,model_infra/pre_train_robotics_infra
+1028843437,HorizonRobotics/HoloMotion,model_infra/post_train_rl_and_environments; model_infra/pre_train_robotics_infra
+917974760,HumanSignal/awesome-label-studio-configs,model_infra/data_labeling
+1076457839,HumanSignal/awesome-label-studio-tutorials,model_infra/data_labeling
+221006018,HumanSignal/label-studio-addon-dicom,model_infra/data_labeling
+221033869,HumanSignal/label-studio-addon-pdf,model_infra/data_labeling
+804340207,HumanSignal/label-studio-client-generator,model_infra/data_labeling
+219014916,HumanSignal/label-studio-converter,model_infra/data_labeling
+221198400,HumanSignal/label-studio-evalme,model_infra/data_labeling
+678191678,HumanSignal/label-studio-examples,model_infra/data_labeling
+232572945,HumanSignal/label-studio-frontend,model_infra/data_labeling
+972738009,HumanSignal/label-studio-mcp-server,model_infra/data_labeling
+252506212,HumanSignal/label-studio-ml-backend,model_infra/data_labeling
+644150943,HumanSignal/label-studio-ml-tutorial,model_infra/data_labeling
+862493872,HumanSignal/label-studio-plugins,model_infra/data_labeling
+423601686,HumanSignal/label-studio-sdk,model_infra/data_labeling
+516041205,HumanSignal/label-studio-terraform,model_infra/data_labeling
+427356504,HumanSignal/label-studio-tools,model_infra/data_labeling
+227385228,HumanSignal/label-studio-transformers,model_infra/data_labeling
+615256902,LianjiaTech/BELLE,model_infra/post_train_supervised_fine_tuning
+685996384,lobehub/lobe-chat-agents,agent_infra/personal_ai_assistants
+679736086,lobehub/lobe-chat-plugins,agent_infra/personal_ai_assistants
+1144115288,manaflow-ai/cmux,agent_infra/coding_workflows_and_harnesses
+431260464,microsoft/onnxruntime-csharp-cv-template,model_infra/serving_inference
+301518781,microsoft/onnxruntime-extensions,model_infra/serving_inference
+718314761,microsoft/onnxruntime-genai,model_infra/serving_inference
+356404407,microsoft/onnxruntime-inference-examples,model_infra/serving_inference
+423958755,microsoft/onnxruntime-nextjs-template,model_infra/serving_inference
+290272833,microsoft/onnxruntime-openenclave,model_infra/serving_inference
+303421055,microsoft/onnxruntime-pytorch,model_infra/serving_inference
+662798654,microsoft/onnxruntime-swift-package-manager,model_infra/serving_inference
+263186318,microsoft/onnxruntime-training-examples,model_infra/serving_inference
+191660018,microsoft/onnxruntime-tvm,model_infra/serving_inference
+476020559,microsoft/OnnxRuntime-UnrealEngine,model_infra/serving_inference
+388956278,microsoft/onnxruntime-web-benchmark,model_infra/serving_inference
+393534395,microsoft/onnxruntime-web-demo,model_infra/serving_inference
+1112533539,mistralai/mistral-vibe,agent_infra/agentic_coding
+771082158,NVIDIA/Megatron-Energon,model_infra/pre_train_framework_and_parallel
+1080370450,ParadevAI/Paradev,agent_infra/coding_workflows_and_harnesses; agent_infra/multi_agent_orchestration
+1010318950,SWE-agent/mini-swe-agent,agent_infra/agentic_coding
+1281033762,tianma-if/edgeever,agent_infra/memory_knowledge_and_context
+423362956,unitreerobotics/unitree_mujoco,model_infra/pre_train_robotics_infra
+703406051,unitreerobotics/unitree_rl_gym,model_infra/post_train_rl_and_environments; model_infra/pre_train_robotics_infra
+996673888,unitreerobotics/unitree_rl_lab,model_infra/post_train_rl_and_environments; model_infra/pre_train_robotics_infra
+1112189620,zai-org/Open-AutoGLM,agent_infra/tools_web_and_computer_use

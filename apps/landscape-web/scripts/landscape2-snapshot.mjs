@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 
@@ -33,12 +33,14 @@ export async function inputFingerprint() {
 
 export async function createSiteSnapshot(outputDir) {
   const inputsSha256 = await inputFingerprint();
-  const filename = `landscape2-site-${inputsSha256.slice(0, 16)}.tar.gz`;
   const releaseDir = path.join(appDir, ".cache/landscape2/releases");
   await mkdir(releaseDir, { recursive: true });
+  const pendingArchive = path.join(releaseDir, `landscape2-site-${process.pid}.tmp.tar.gz`);
+  run("tar", ["-czf", pendingArchive, "-C", outputDir, "."]);
+  const sha256 = createHash("sha256").update(await readFile(pendingArchive)).digest("hex");
+  const filename = `landscape2-site-${inputsSha256.slice(0, 16)}-${sha256.slice(0, 16)}.tar.gz`;
   const archive = path.join(releaseDir, filename);
-  run("tar", ["-czf", archive, "-C", outputDir, "."]);
-  const sha256 = createHash("sha256").update(await readFile(archive)).digest("hex");
+  await rename(pendingArchive, archive);
   await writeFile(manifestPath, `${JSON.stringify({
     landscape2: "1.1.0", inputsSha256, sha256,
     url: `https://github.com/antgroup/agentic-ai-landscape/releases/download/v2026.12.01/${filename}`,

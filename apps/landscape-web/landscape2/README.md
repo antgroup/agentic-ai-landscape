@@ -1,10 +1,37 @@
 # Agentic AI Landscape with landscape2
 
-The new homepage uses the actual [CNCF landscape2](https://github.com/cncf/landscape2)
-static application, pinned to **v1.1.0** (Apache-2.0). The Next.js report,
-presentation and project-insights routes remain in the same application. The
-previous homepage is available at `/landscape_archive` with its original
-explorer, rankings and community section.
+The homepage runs the original [CNCF landscape2](https://github.com/cncf/landscape2)
+application, pinned to **v1.1.0** (Apache-2.0). Its upstream UI bundle is unmodified.
+Next.js supplies landscape2's `baseDS`, `statsDS`, and on-demand JSON datasets
+from the [upstream OpenDigger Agentic AI label](https://github.com/X-lab2017/open-digger/tree/master/labeled_data/technology/agentic_ai)
+and its [latest project leaderboard](https://selfoss.open-digger.cn/open_leaderboard/meta.json).
+The taxonomy defines the inventory, including projects without a monthly rank.
+Only labels with a GitHub repository or organization are eligible; the map
+shows project labels, not every repository in a declared organization.
+Equivalent labels with the same name and GitHub scope are counted once.
+[Display exclusions](display-exclusions.json) apply only to the live map and
+record project-specific judgments about archival, sustained low activity or
+technical scope. Monthly rank alone never removes a project, and upstream
+labels remain unchanged. The leaderboard is the fallback inventory if the
+taxonomy is temporarily unavailable.
+Verified foundation affiliations use landscape2's featured tiles within each category.
+The [Ant Group project list](antgroup-projects.json) adds a reviewed ecosystem
+mapping on top of the live taxonomy. Its `antgroup` footer is a display marker,
+not a governance or ownership claim. These projects stay at the end of their
+categories and use the same logo size as ordinary projects.
+The native item dialog shows six calendar months of OpenRank and the latest
+leaderboard participant count. Language and commit dates use the representative
+GitHub repository linked in the dialog, with dates from its default branch.
+If an OpenDigger logo is unavailable, the image endpoint uses the GitHub avatar
+of the first repository owner or organization listed in the project's metadata.
+Metrics are revalidated hourly and taxonomy every six hours. A new OpenDigger
+publication needs no CSV refresh or website rebuild.
+
+The CLI still generates the upstream HTML shell and assets. Its embedded
+project snapshot is replaced at runtime on public landscape2 routes. The
+earlier explorer is at `/landscape_archive`; historical reports and presentations
+retain their own data. The instructions below describe the shell build and its
+static snapshot, not the live project's data sources.
 
 ## Development
 
@@ -111,3 +138,21 @@ inputs. A Vercel build fails if the inputs or downloaded archive differ, so
 stale site content cannot be deployed silently. `--portable` on the generator
 can be used to test this exact restore path locally. Normal local development
 and Ubuntu CI continue to generate directly with landscape2.
+
+### Local taxonomy corrections awaiting upstream sync
+
+`project-overrides.json` records source-backed display corrections. It does
+not edit the OpenDigger repository. As checked on 2026-12-06:
+
+- The upstream interoperability category still references `mcp_servers`.
+  This site selects the existing `modelcontextprotocol` label instead;
+  OpenDigger already associates that label with AAIF.
+- The upstream sandbox category still references `agent_sandbox` and has no
+  `agent_substrate` project label. This site replaces that display entry with
+  Agent Substrate using CNCF and the project's official repository. The local
+  identifier is not published as an OpenDigger label or linked to OpenShare.
+  Its metrics are fetched from `github/agent-substrate/substrate`, never copied
+  from `kubernetes-sigs/agent-sandbox`. The projects are not aliases.
+
+Remove these corrections when the upstream taxonomy expresses the intended
+project selection; do not carry historical metrics across different projects.

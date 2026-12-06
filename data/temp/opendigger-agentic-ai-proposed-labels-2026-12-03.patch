@@ -1,0 +1,85 @@
+diff --git a/labeled_data/companies/nvidia/index.yml b/labeled_data/companies/nvidia/index.yml
+index cd46e17..9c513f0 100644
+--- a/labeled_data/companies/nvidia/index.yml
++++ b/labeled_data/companies/nvidia/index.yml
+@@ -11,6 +11,7 @@ data:
+     - nccl
+     - nemo
+     - nemo_rl
++    - openshell
+     - tensorrt
+     - transformer_engine
+     - triton
+diff --git a/labeled_data/companies/nvidia/openshell.yml b/labeled_data/companies/nvidia/openshell.yml
+new file mode 100644
+index 0000000..1c51b2d
+--- /dev/null
++++ b/labeled_data/companies/nvidia/openshell.yml
+@@ -0,0 +1,11 @@
++name: OpenShell
++description: A runtime initially developed by NVIDIA and contributed to CNCF for isolated, policy-governed agent execution.
++description_zh: NVIDIA 发起并贡献给 CNCF 的智能体运行时，提供隔离环境和执行策略控制。
++type: Project
++data:
++  platforms:
++    - name: GitHub
++      type: Code Hosting
++      repos:
++        - id: 1166129534
++          name: ai-openshell/openshell
+diff --git a/labeled_data/foundations/linux_foundation/cncf/index.yml b/labeled_data/foundations/linux_foundation/cncf/index.yml
+index 7b9ea44..09070cf 100644
+--- a/labeled_data/foundations/linux_foundation/cncf/index.yml
++++ b/labeled_data/foundations/linux_foundation/cncf/index.yml
+@@ -44,6 +44,7 @@ data:
+     - ':companies/microsoft/dapr'
+     - ':companies/microsoft/keda'
+     - ':companies/nirmata/kyverno'
++    - ':companies/nvidia/openshell'
+     - ':companies/okta/openfga'
+     - ':companies/pingcap/chaos_mesh'
+     - ':companies/pingcap/tikv'
+diff --git a/labeled_data/technology/agentic_ai/agent_infra/code_first_frameworks.yml b/labeled_data/technology/agentic_ai/agent_infra/code_first_frameworks.yml
+index fdfd7e0..b123c83 100644
+--- a/labeled_data/technology/agentic_ai/agent_infra/code_first_frameworks.yml
++++ b/labeled_data/technology/agentic_ai/agent_infra/code_first_frameworks.yml
+@@ -12,5 +12,6 @@ data:
+     - ':companies/langchain/langchain'
+     - ':companies/livekit/agents'
+     - ':companies/microsoft/agent_framework'
++    - ':companies/openai/openai_agents_python'
+     - ':companies/pydantic/pydantic_ai'
+     - ':companies/vercel/ai'
+diff --git a/labeled_data/technology/agentic_ai/agent_infra/coding_workflows_and_harnesses.yml b/labeled_data/technology/agentic_ai/agent_infra/coding_workflows_and_harnesses.yml
+index cecc2a9..41d9f97 100644
+--- a/labeled_data/technology/agentic_ai/agent_infra/coding_workflows_and_harnesses.yml
++++ b/labeled_data/technology/agentic_ai/agent_infra/coding_workflows_and_harnesses.yml
+@@ -15,4 +15,5 @@ data:
+     - ':projects/cc_switch'
+     - ':projects/everything_claude_code'
+     - ':projects/oh_my_opencode'
++    - ':projects/openspec'
+     - ':projects/superpowers'
+diff --git a/labeled_data/technology/agentic_ai/agent_infra/development_sandboxes.yml b/labeled_data/technology/agentic_ai/agent_infra/development_sandboxes.yml
+index a326a55..c617103 100644
+--- a/labeled_data/technology/agentic_ai/agent_infra/development_sandboxes.yml
++++ b/labeled_data/technology/agentic_ai/agent_infra/development_sandboxes.yml
+@@ -5,4 +5,5 @@ data:
+     - ':companies/alibaba/opensandbox'
+     - ':companies/coder/coder'
+     - ':companies/daytona/daytona'
++    - ':companies/nvidia/openshell'
+     - ':foundations/linux_foundation/cncf/agent_sandbox'
+diff --git a/labeled_data/technology/agentic_ai/agent_infra/memory_knowledge_and_context.yml b/labeled_data/technology/agentic_ai/agent_infra/memory_knowledge_and_context.yml
+index b3c88e0..74870b6 100644
+--- a/labeled_data/technology/agentic_ai/agent_infra/memory_knowledge_and_context.yml
++++ b/labeled_data/technology/agentic_ai/agent_infra/memory_knowledge_and_context.yml
+@@ -9,6 +9,8 @@ data:
+     - ':companies/infiniflow/ragflow'
+     - ':companies/mem0/mem0'
+     - ':companies/supermemory/supermemory'
++    - ':companies/upstash/context7'
+     - ':companies/vectorize_io/hindsight'
+     - ':companies/zilliz/milvus'
++    - ':projects/claude_mem'
+     - ':projects/edgeever'

@@ -1,16 +1,17 @@
 {
   "labelReplacements": {
     ":companies/anthropic/mcp_servers": ":companies/anthropic/modelcontextprotocol",
-    ":foundations/linux_foundation/cncf/agent_sandbox": ":foundations/linux_foundation/cncf/agent_substrate"
+    ":foundations/linux_foundation/cncf/agent_sandbox": ":companies/google/agent_substrate"
   },
   "sources": {
     ":companies/anthropic/modelcontextprotocol": "https://blog.modelcontextprotocol.io/posts/2025-12-09-mcp-joins-agentic-ai-foundation/",
     ":companies/datastrato/gravitino": "https://gravitino.apache.org/",
     ":companies/netflix/iceberg": "https://iceberg.apache.org/",
     ":companies/uber/hudi": "https://hudi.apache.org/",
-    ":foundations/linux_foundation/cncf/agent_substrate": "https://www.cncf.io/projects/agent-substrate/"
+    ":companies/google/agent_substrate": "https://www.cncf.io/projects/agent-substrate/"
   },
   "foundationAffiliations": {
+    ":companies/google/agent_substrate": ":foundations/linux_foundation/cncf",
     ":companies/datastrato/gravitino": ":foundations/apache",
     ":companies/netflix/iceberg": ":foundations/apache",
     ":companies/uber/hudi": ":foundations/apache"
@@ -21,21 +22,10 @@
   },
   "representativeRepositories": {
     "companies/anthropic/modelcontextprotocol": "modelcontextprotocol/modelcontextprotocol",
+    "companies/google/agent_substrate": "agent-substrate/substrate",
     "companies/datastrato/gravitino": "apache/gravitino",
     "companies/netflix/iceberg": "apache/iceberg",
     "companies/uber/hudi": "apache/hudi"
   },
-  "localProjects": {
-    "foundations/linux_foundation/cncf/agent_substrate": {
-      "name": "Agent Substrate",
-      "description": "Zero-trust runtime for stateful agents on Kubernetes, with sandbox isolation and snapshot/restore. Used by kagent and Agent Executor.",
-      "website": "https://www.cncf.io/projects/agent-substrate/",
-      "logo": "https://raw.githubusercontent.com/agent-substrate/substrate/main/logo/ate-logo.svg",
-      "metricPath": "github/agent-substrate/substrate",
-      "labels": [
-        { "id": ":foundations/linux_foundation/cncf", "name": "Cloud Native Computing Foundation (CNCF)", "type": "Foundation" }
-      ],
-      "repos": [{ "platform": "GitHub", "name": "agent-substrate/substrate" }]
-    }
-  }
+  "localProjects": {}
 }

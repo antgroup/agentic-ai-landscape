@@ -1,77 +1,62 @@
-# Agentic AI Landscape and Trends
+# Agentic AI Landscape
+
+An open-source map of the projects behind AI agents and the model infrastructure they rely on. Alongside the interactive landscape, this repository contains ecosystem research and studies of how agents participate in open-source development.
 
 
-[![Webiste](https://img.shields.io/badge/Landscape-Online-yellow?style=flat)](https://agi-landscape.my.canva.site)
-[![Blog](https://img.shields.io/badge/AGI-inclusionAI-White?style=flat)](https://www.inclusion-ai.org/insight)
+[![Explore the landscape](https://img.shields.io/badge/Online-Landscape-C7549C?style=flat)](https://insights.inclusion-ai.org/)
+[![Read the collaboration report](https://img.shields.io/badge/Read-Report-7054D9?style=flat)](https://insights.inclusion-ai.org/presentations/260910_inclusion)
+[![Blog](https://img.shields.io/badge/AGI-inclusionAI-White?style=flat)](https://www.inclusion-ai.org)
 
 
-🧐 **Latest Blog**: [Agentic AI 2026: When the Hackathon Fever Cools Down](https://www.inclusion-ai.org/blog/agentic-ai-202606/)
+## Explore the landscape
 
----
+The [online landscape](https://insights.inclusion-ai.org/) brings two parts of the ecosystem into one map:
 
-## Agentic AI Landscape 2026
+- **Agent Infra** covers agent applications, coding tools and harnesses, frameworks, and runtime infrastructure such as memory, protocols and sandboxes.
+- **Model Infra** covers the infrastructure used to build and run models, including data, training and inference.
 
-The 2026 landscape maps two infrastructure blocks: **Agent Infra** organizes the application, framework, runtime, and tool ecosystem; **Model Infra** covers the data, training, serving, and deployment stack.
+Browse by category, search for a project, or open its detail card to see its profile, monthly OpenRank trend, participant count and representative repository. Foundation-hosted projects are highlighted within their categories.
 
-The landscape highlights the projects that are currently most representative of each ecosystem rather than attempting to cover every project. Visit [InclusionAI Insights](https://www.inclusion-ai.org/insight/) for more complete and dynamic Agentic AI ecosystem rankings, project data, and developer details.
+The frontend uses [CNCF landscape2](https://github.com/cncf/landscape2), while project selection and trend data are based on [OpenDigger](https://github.com/X-lab2017/open-digger).
 
-![Agent Infra Landscape 2026](/insights/260527-agentic_landscape/landscape_agent_infra.png)
+## Reports & Research
 
-![Model Infra Landscape 2026](/insights/260527-agentic_landscape/landscape_model_infra.png)
+The research asks how the ecosystem is changing and what those changes mean for the people maintaining it.
 
----
+| Read | Material |
+| --- | --- |
+| State of Open-Source Collaboration in the Agentic Era | [Online report](https://insights.inclusion-ai.org/presentations/260910_inclusion) |
+| Agentic AI 2026: When the Hackathon Fever Cools Down | [Report, June 2026](https://www.inclusion-ai.org/blog/agentic-ai-202606/) |
+| Open Source LLM Development Landscape 2.0: 2025 Revisited | [Report, October 2025](https://www.inclusion-ai.org/blog/llm-landscape-2-0/) |
+| Open Source LLM Development 2025: Landscape, Trends and Insights | [Report, June 2025](https://www.inclusion-ai.org/blog/llm-landscape-2025/) |
 
-## Insights
 
-- [Landscape reports](./insights) — dated, bilingual analyses of how each layer of the ecosystem is evolving.
-- [Case studies](./insights/case_studies) — deep dives into single projects or themes.
-- [Weekly reports](./insights/weekly_reports_by_agents) — automatically generated snapshots of newly surfacing projects.
+<details>
+<summary>Landscape snapshots — May 2026</summary>
 
-## Data
+These images preserve the May 2026 edition. Use the online landscape for the current project selection.
 
-The canonical dataset is [`data/agentic-ai-projects.csv`](./data/agentic-ai-projects.csv). Each row is keyed by the GitHub `repo_id`, carries GitHub metadata (stars, forks, license, language, topics), OpenDigger signals (`openrank_*`, `participants_*`), and the curation fields that record why a project is in the landscape (`landscape_layer`, `landscape_section`, `selection_reason`, `selection_caveat`).
+![Agent Infra — May 2026](./insights/260527-agentic_landscape/landscape_agent_infra.png)
 
-Project vitality is measured with [OpenRank](https://github.com/X-lab2017/open-digger) rather than raw star counts, so activity from issues, pull requests, reviews, and contributors is taken into account.
+![Model Infra — May 2026](./insights/260527-agentic_landscape/landscape_model_infra.png)
 
-## Landscape Website
+</details>
 
-The production Next.js application lives in [`apps/landscape-web`](./apps/landscape-web) and reads the canonical project dataset above directly.
 
-For a local preview with live updates, run this from the repository root:
+## Contribute
 
-```bash
-npm run web:dev
-```
+To suggest a project or report an incorrect category, [open an issue](https://github.com/antgroup/agentic-ai-landscape/issues) with:
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Changes under
-`apps/landscape-web/` and the canonical CSV will be rebuilt automatically.
-This command uses Webpack polling because native file watching has previously
-exhausted file handles in this repository.
+- the canonical repository URL;
+- the proposed category and a short explanation of its role.
 
-If the page was already open against `npm run start`, refresh it once after
-switching servers so the browser loads the development client. After that,
-changes appear without another manual refresh.
+The landscape maintainers will review each submitted project's technical role, usefulness within the proposed category, maintenance activity and available community signals before deciding whether to include it in the map.
 
-Use `npm run start` only when checking a completed production build; it does
-not provide live updates.
+Project labels and GitHub scopes are maintained in [OpenDigger](https://github.com/X-lab2017/open-digger/tree/master/labeled_data). Taxonomy changes should be proposed there as well as checked on this map. Preserve stable GitHub IDs when repositories move, and distinguish a whole-organization label from a single-repository label.
 
-The existing production address is [landscape-demo-omega.vercel.app](https://landscape-demo-omega.vercel.app/). Vercel should use `apps/landscape-web` as the project Root Directory.
 
-## Maintaining The Agentic AI Projects
 
-We aim to continuously maintain and expand [`data/agentic-ai-projects.csv`](./data/agentic-ai-projects.csv) with **noteworthy** projects across the Agentic AI ecosystem. If you think an important project is missing, please share it through our [dedicated issue tracker](https://github.com/antgroup/agentic-ai-landscape/issues/1).
-
-The data collection and publishing code lives in [`scripts/`](./scripts). To run it locally:
-
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-# then fill in scripts/.env with GitHub, ClickHouse, and publishing credentials
-```
-
-Weekly report and ecosystem insight operations are documented in [`WORKFLOW.md`](./WORKFLOW.md); repository conventions for contributors and coding agents are in [`AGENTS.md`](./AGENTS.md).
-
-## Initiated by Communities
+## Initiated by communities
 
 <p align="center">
   <img src="./apps/landscape-web/public/community-logos/ant-open-source.png" width="150" alt="Ant Open Source logo">&nbsp;&nbsp;&nbsp;&nbsp;

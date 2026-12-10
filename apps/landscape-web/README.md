@@ -1,111 +1,74 @@
-# Agent & Model Infra Landscape Web App
+# Agentic AI Landscape web app
 
-This Next.js application is part of the `antgroup/agentic-ai-landscape`
-monorepo. It powers the existing Vercel site at
-`https://landscape-demo-omega.vercel.app/`.
-
-The application was migrated from `xiaoya-yaya/landscape-demo` at commit
-`051cf928a7b184167049fc4bd55dfb838af4a4c9`. All subsequent website updates
-should be made in this directory and released from this repository.
-
-It is an interactive, OpenRank-weighted landscape for Agent Infra and Model Infra.
-Projects keep their ecosystem placement while their detail cards load current
-repository and contributor signals from a protected server-side data service.
-
-The homepage is being migrated to CNCF landscape2. The previous OpenRank-weighted
-explorer is preserved at `/landscape_archive`; report and presentation routes
-remain available. See [landscape2 integration](landscape2/README.md) for the
-pinned framework version, data mapping, build steps and snapshot limitations.
-This migration uses the current selected CSV project list without refreshing
-repository metrics.
+The Next.js application behind [insights.inclusion-ai.org](https://insights.inclusion-ai.org/). The homepage runs CNCF landscape2 with live OpenDigger data. The earlier CSV-based explorer is preserved at [`/landscape_archive`](https://insights.inclusion-ai.org/landscape_archive); reports and presentations use their existing Next.js routes.
 
 ## Local development
 
+From the repository root, with Node.js 22:
+
 ```bash
-cd apps/landscape-web
-npm install
-npm run dev
+npm --prefix apps/landscape-web ci
+npm run web:dev
 ```
 
-The application reads the canonical project list from
-`../../data/agentic-ai-projects.csv`. Do not maintain a second copy under this
-directory.
+Open [http://127.0.0.1:3000/](http://127.0.0.1:3000/). This command uses Webpack polling. Its pre-development step builds the pinned landscape2 shell and assets; the first run downloads and verifies the CLI binary.
 
-For local-only development, the Next.js route can query ClickHouse directly
-with these private variables in `.env`:
+For repository language and commit-date queries, put `GITHUB_TOKEN` in this application's ignored `.env.local`. The local repository lookup also supports the monorepo root's `.env` in development. Production must supply the token through server-side environment configuration. Never use a `NEXT_PUBLIC_` prefix for credentials.
+
+The live homepage does not need private ClickHouse access.
+
+## Live homepage data
 
 ```text
-CLICKHOUSE_HOST
-CLICKHOUSE_USER
-CLICKHOUSE_PASSWORD
-GITHUB_TOKEN
+Browser → Next.js landscape-live routes → OpenDigger public data / GitHub API
 ```
 
-For local direct access, prefer a full `CLICKHOUSE_URL` that begins with HTTPS.
-`CLICKHOUSE_PROTOCOL` and `CLICKHOUSE_PORT` are optional for local development;
-ports default to `8123` for HTTP and `8443` for HTTPS.
+- `lib/server/opendigger-landscape.ts` resolves the taxonomy, project leaderboard and affiliations.
+- `lib/server/landscape2-live.ts` adapts that data to landscape2's base, full and statistics datasets.
+- `app/api/landscape-live/` serves the shell, data, logos and project-detail sections.
+- `public/landscape2-opendigger.js` renders the project dialog. Profile, monthly metrics and representative-repository information load independently and use caches.
+- `landscape2/` contains framework settings, local layout adapters and reviewed curation configuration.
 
-Never prefix these variables with `NEXT_PUBLIC_`. All `.env*` files are ignored
-by Git and the data access modules import `server-only`.
+Project metrics can describe a whole GitHub organization. Repository language and commit dates describe the linked representative repository. Failed lookups must remain distinguishable from zero activity or absent data.
 
-## Project insights architecture
+See the [landscape2 integration guide](landscape2/README.md) for label corrections, deduplication and portable builds.
 
-`GET /api/projects/[owner]/[repo]/insights` returns:
+## Archived explorer and research data
 
-- the latest monthly OpenRank
-- GitHub stars and primary language
-- the latest monthly unique participant count
-- current-year OpenRank and participant trends
-- a monthly contributor Arena ranked by normalized OpenRank
-- public contributor profile fields and yearly OpenRank trends
+The archived explorer reads `../../data/agentic-ai-projects.csv`. It does not determine the live homepage's inventory.
 
-In production, this same-origin Next.js route calls the independent service in
-[`services/insights-api`](services/insights-api). The browser never connects to
-that service or ClickHouse directly.
+Its additional project insights use `GET /api/projects/[owner]/[repo]/insights`, including monthly activity, contributor rankings and public contributor profiles. In production this route calls the separate [Insights API service](services/insights-api/README.md):
 
 ```text
-Browser -> Vercel Next.js route -> HTTPS Insights API -> private ClickHouse
+Browser → Next.js insights route → HTTPS Insights API → private ClickHouse
 ```
 
-Both layers only accept repositories already present in the local landscape
-taxonomy. The Insights API keeps SQL fixed in server code and passes repository
-values as ClickHouse typed parameters. Browser responses never include database
-hostnames, credentials, SQL, API tokens, GitHub tokens, email addresses, or
-other private connection details.
-
-The containerized service provides bearer authentication, authorization-header
-redaction, private-network transport checks, rate limiting, request
-coalescing, bounded caching, and sanitized errors. See its
-[deployment and security guide](services/insights-api/README.md).
-
-## Vercel
-
-Production Vercel deployments need only:
+Only that production service needs ClickHouse credentials. The Next.js proxy requires these server-side variables when enabling archive insights:
 
 ```text
 INSIGHTS_API_URL=https://insights-api.example.com
-INSIGHTS_API_TOKEN=<at-least-32-random-characters>
+INSIGHTS_API_TOKEN=your_server_side_token
 ```
 
-These variables must remain server-only and must not use a `NEXT_PUBLIC_`
-prefix. Do not put ClickHouse credentials in Vercel. The backend URL must use
-HTTPS in production.
+The token must contain at least 32 characters. Do not put ClickHouse credentials in Vercel.
 
-Environment changes only apply to a new Vercel deployment. After configuring
-the variables, push to `main` or redeploy the current commit.
+Local archive insights can query ClickHouse directly using `CLICKHOUSE_HOST`, `CLICKHOUSE_USER` and `CLICKHOUSE_PASSWORD`. A full HTTPS `CLICKHOUSE_URL` is preferred; `CLICKHOUSE_PROTOCOL` and `CLICKHOUSE_PORT` are optional. See the service guide for authentication, network requirements and deployment checks.
 
 ## Validation
 
 ```bash
-npm run lint
-npm run build
-
-cd services/insights-api
-npm run typecheck
-npm test
-npm run build
+npm --prefix apps/landscape-web run lint
+npm --prefix apps/landscape-web run build
 ```
 
-The Vercel project should use `apps/landscape-web` as its Root Directory and
-`main` as its Production Branch. Keep the existing Vercel project and domain
-assignment when changing the connected Git repository.
+For service changes, also run `npm run typecheck`, `npm test` and `npm run build` in `apps/landscape-web/services/insights-api`.
+
+To serve an already-built application, run `npm --prefix apps/landscape-web run start`. This is not a hot-reloading development server.
+
+## Deployment
+
+Vercel uses `apps/landscape-web` as its Root Directory and `main` as its Production Branch. Keep the existing domain assignment.
+
+Vercel restores a verified portable landscape2 shell archive rather than running the native CLI. Changes to the shell's inputs need a matching archive and manifest; follow the [portable build instructions](landscape2/README.md#vercel-builds). Public OpenDigger data updates are fetched at runtime and do not need a new shell archive.
+
+Environment changes require a new deployment. Review and validate website changes locally before publishing.

@@ -1,158 +1,91 @@
-# Agentic AI Landscape with landscape2
+# landscape2 integration
 
-The homepage runs the original [CNCF landscape2](https://github.com/cncf/landscape2)
-application, pinned to **v1.1.0** (Apache-2.0). Its upstream UI bundle is unmodified.
-Next.js supplies landscape2's `baseDS`, `statsDS`, and on-demand JSON datasets
-from the [upstream OpenDigger Agentic AI label](https://github.com/X-lab2017/open-digger/tree/master/labeled_data/technology/agentic_ai)
-and its [latest project leaderboard](https://selfoss.open-digger.cn/open_leaderboard/meta.json).
-The taxonomy defines the inventory, including projects without a monthly rank.
-Only labels with a GitHub repository or organization are eligible; the map
-shows project labels, not every repository in a declared organization.
-Equivalent labels with the same name and GitHub scope are counted once.
-[Display exclusions](display-exclusions.json) apply only to the live map and
-record project-specific judgments about archival, sustained low activity or
-technical scope. Monthly rank alone never removes a project, and upstream
-labels remain unchanged. The leaderboard is the fallback inventory if the
-taxonomy is temporarily unavailable.
-Verified foundation affiliations use landscape2's featured tiles within each category.
-The [Ant Group project list](antgroup-projects.json) adds a reviewed ecosystem
-mapping on top of the live taxonomy. Its `antgroup` footer is a display marker,
-not a governance or ownership claim. These projects stay at the end of their
-categories and use the same logo size as ordinary projects.
-The native item dialog shows six calendar months of OpenRank and the latest
-leaderboard participant count. Language and commit dates use the representative
-GitHub repository linked in the dialog, with dates from its default branch.
-If an OpenDigger logo is unavailable, the image endpoint uses the GitHub avatar
-of the first repository owner or organization listed in the project's metadata.
-Metrics are revalidated hourly and taxonomy every six hours. A new OpenDigger
-publication needs no CSV refresh or website rebuild.
+The homepage runs [CNCF landscape2](https://github.com/cncf/landscape2), pinned to **v1.1.0** (Apache-2.0). Its upstream UI bundle is unmodified; Next.js supplies live datasets and local adapters handle layout and project details.
 
-The CLI still generates the upstream HTML shell and assets. Its embedded
-project snapshot is replaced at runtime on public landscape2 routes. The
-earlier explorer is at `/landscape_archive`; historical reports and presentations
-retain their own data. The instructions below describe the shell build and its
-static snapshot, not the live project's data sources.
+## Runtime data
 
-## Development
+The [OpenDigger Agentic AI taxonomy](https://github.com/X-lab2017/open-digger/tree/master/labeled_data/technology/agentic_ai) defines project membership and categories. The latest available completed-month project leaderboard supplies activity signals. Labels need a GitHub repository or organization; a missing monthly rank does not by itself exclude a project. If the taxonomy is unavailable, the leaderboard provides a fallback inventory.
+
+`lib/server/opendigger-landscape.ts` resolves labels, metadata, affiliations and metrics. `lib/server/landscape2-live.ts` converts them to landscape2's `baseDS`, `statsDS` and on-demand JSON datasets. Equivalent labels with the same name and GitHub scope are deduplicated; the reviewed Ant Group mapping also resolves matching representative repositories.
+
+The live map adds these curation layers:
+
+| File | Purpose |
+| --- | --- |
+| [display-exclusions.json](display-exclusions.json) | Records project-specific display exclusions, such as archival or technical scope. Does not delete upstream labels. |
+| [project-overrides.json](project-overrides.json) | Records sourced corrections, display replacements, representative repositories and temporary local project definitions. |
+| [antgroup-projects.json](antgroup-projects.json) | Adds a reviewed Ant Group ecosystem selection and category mapping. Its footer is a display marker, not a governance claim. |
+
+Foundation affiliations use featured tiles. Ordinary tiles have a consistent size; the Ant Group selection appears at the end of its categories using that ordinary size. Agent Infra is pink and Model Infra is purple. `layout.js` and `theme.css` adapt category widths and mobile layout.
+
+### Project identity and scope
+
+A label can describe one repository or an entire organization. Project-level activity follows that scope; the language and commit dates in the dialog refer to the linked representative repository's default branch.
+
+Agent Substrate uses the upstream label `:companies/google/agent_substrate` and its whole-organization scope. The display replacement from Agent Sandbox points to that canonical label, keeping one Substrate tile even when both upstream labels are in the category. This is a map selection decision, not a claim that the two projects are aliases.
+
+The former local `foundations/linux_foundation/cncf/agent_substrate` definition has been removed. Keeping it alongside the official organization label would create a second project with a different GitHub scope. When upstream accepts a supplemental project, retire its temporary definition and point any remaining display replacement at the canonical label. Do not copy metrics across scopes.
+
+MCP uses the existing protocol organization label, not the single MCP Servers repository. Representative-repository overrides affect language and commit dates only.
+
+### Loading and caching
+
+The project dialog loads Profile, monthly metrics and repository information independently. Profile data already present in the homepage dataset is shown immediately. Browser session caching, server request coalescing and CDN caching reduce repeat requests; failed repository lookups offer a retry.
+
+Taxonomy and assembled datasets have five-minute cache windows. Monthly detail metrics have a one-day revalidation window; repository details use shorter caches. See the API route for exact response lifetimes. Upstream updates therefore need no CSV refresh or website rebuild, but they are not guaranteed to appear instantly.
+
+Logos normally use OpenDigger artwork, with GitHub avatars or named fallbacks when artwork is unavailable. The upstream JavaScript and CSS bundles are not patched.
+
+## Shell build versus live inventory
+
+The CLI generates the upstream HTML shell and static assets from `settings.json` and the CSV-based `getLandscapeProjects()` selector. Those embedded project datasets are replaced by the live adapter when Next.js serves the homepage. CLI build counts describe the static shell snapshot, not the current public map.
+
+The archived explorer at `/landscape_archive` and dated reports retain their own datasets. Editing the research CSV does not add a project to the live homepage taxonomy.
 
 From the repository root:
 
 ```sh
+npm --prefix apps/landscape-web ci
 npm run web:dev
 ```
 
-The development and production build commands first generate the landscape.
-The first run downloads the platform-specific landscape2 release into the
-ignored `.cache/landscape2/tools/` directory and checks its SHA-256 against the
-upstream release checksum. Later runs reuse that binary. To use an existing
-v1.1.0 binary, set `LANDSCAPE2_BIN` to its full path.
+The first run downloads the platform-specific CLI and verifies its SHA-256 checksum. Later runs reuse the binary in `.cache/landscape2/tools/`. To use an existing v1.1.0 binary, set `LANDSCAPE2_BIN` to its full path.
 
-After changing the project CSV or settings while the dev server is running:
+After changing shell inputs such as the CSV, settings or layout adapters, regenerate assets:
 
 ```sh
 npm --prefix apps/landscape-web run landscape:build
 ```
 
-## Data mapping
-
-`scripts/build-landscape2.mjs` calls the existing `getLandscapeProjects()`
-selector, so the new and archived explorers share project inclusion rules,
-display names, category ordering and taxonomy. It does not maintain a separate
-editable project list. For this migration the selector returns 145 projects in
-25 subcategories.
-
-| Existing layer | landscape2 group | landscape2 categories |
-| --- | --- | --- |
-| Agent Infra | Agent Infra | Agent Application, Agent Framework, Agent Runtime Infra |
-| Model Infra | Model Infra | Model Infrastructure |
-
-The default `Agent & Model Infra` group shows both layers together, with Agent
-Infra above Model Infra. The narrower group filters remain available. A small
-local layout adapter (`layout.js` and `theme.css`) assigns pink to Agent Infra
-and purple to Model Infra, and packs subcategories into balanced rows with
-widths informed by project counts. It preserves the original category names,
-project membership and upstream card/detail interactions. Native category
-overrides are deliberately omitted because they force one full-width row per
-subcategory. On phones the upstream stacked layout remains, using the same
-semantic colors.
-
-Each existing zone becomes a subcategory without renaming. All entries have
-the neutral `open-source` project type; this does not assign CNCF maturity or
-foundation membership. NEW/RISING signals and topics are carried as summary
-tags. OpenRank, snapshot provenance, selection reasoning and other source
-fields are retained in the API item's annotations. The old OpenRank-weighted
-layout and live project-insights UI remain accessible in the archive.
-
-No GitHub metrics or Crunchbase records are refreshed, even when API
-credentials are present in the environment. Snapshot metrics are preserved in
-API annotations and in the archive. The native GitHub metrics panel is left
-unpopulated pending the data-refresh design: it requires first/latest commit
-records which the existing CSV cannot supply. Partial cache records were
-tested and cause the upstream detail renderer to fail, so the adapter does
-not invent commit dates, release history, weekly activity or language bytes.
-After generation the adapter removes the optional repository totals from
-`data/stats.json` and its embedded `window.statsDS` copy, so unavailable Stars,
-contributor and source-code totals are not presented as zero. The upstream
-JavaScript and CSS are not modified.
-The generated header's report/archive links use native page navigation
-(`target="_top"`), so landscape2's client router does not intercept Next.js
-pages. This is applied to the embedded base dataset after Markdown rendering.
-
-Logos use the existing local artwork. For uncached organizations, their public
-GitHub avatar is downloaded once and cached; if unavailable, initials are used
-and reported in the build output.
+Generated output lives in `public/landscape2/`; build intermediates live in `.cache/landscape2/`. Both are ignored by Git.
 
 ## Files and routing
 
-- `settings.json`: branding, groups, palette and report/archive navigation.
-- `brand.svg`: landscape header artwork.
-- `.cache/landscape2/`: generated data/settings, CLI, cached logos, metric cache
-  and `migration.json` for checking source-to-output coverage. Not committed.
-- `public/landscape2/`: upstream-generated static site. Not committed; rebuilt
-  by `prebuild` on the hosting provider.
-- `next.config.ts`: serves the generated HTML at `/` and maps its assets and
-  supported SPA paths, while retaining existing Next.js routes. Existing
-  report fonts and embed pages take precedence over upstream fallback routes.
+- `settings.json` and `brand.svg`: shell branding, navigation and framework settings.
+- `layout.js` and `theme.css`: local layout adapters, copied into the generated site.
+- `public/landscape2-opendigger.js` and `.css`: live project-detail UI.
+- `app/api/landscape-live/`: live shell, datasets, logos and detail routes.
+- `next.config.ts`: maps the homepage and supported SPA paths to the live shell, serves generated assets and preserves Next.js report/presentation routes.
+- `site-snapshot.json`: portable archive URL, source fingerprint and SHA-256 checksum.
 
-The build itself does not publish or deploy. Review changes locally before
-committing or pushing to the production branch.
+Report and archive links use native page navigation so landscape2's client router does not intercept Next.js pages.
 
 ## Vercel builds
 
-The upstream Linux CLI passed Ubuntu CI but did not start in the Vercel build
-environment. Vercel therefore restores the portable static-site archive
-published as an asset of GitHub Release `v2026.12.01` instead of executing the
-native CLI. The generated site is identical to the locally reviewed output.
-No compiled site bundle is committed to Git.
+Vercel restores the portable static-site archive identified by `site-snapshot.json` rather than executing the native Linux CLI. It still fetches live project datasets at runtime. No compiled site bundle is committed to Git.
 
-Before deploying changes to the CSV, taxonomy, logos, settings or layout:
+Before publishing changes to the shell's fingerprinted inputs, create a matching archive:
 
 ```sh
 npm --prefix apps/landscape-web run landscape:snapshot
 ```
 
-Upload the printed `.tar.gz` path to the release, then commit the updated
-`landscape2/site-snapshot.json` along with the source changes. The manifest
-contains the archive URL, SHA-256 checksum and a fingerprint of the source
-inputs. A Vercel build fails if the inputs or downloaded archive differ, so
-stale site content cannot be deployed silently. `--portable` on the generator
-can be used to test this exact restore path locally. Normal local development
-and Ubuntu CI continue to generate directly with landscape2.
+Upload the printed archive to the release named in the manifest, then include the updated `site-snapshot.json` with the source changes. A Vercel build fails if the input fingerprint or downloaded archive checksum differs. Consult `scripts/landscape2-snapshot.mjs` for the exact input list.
 
-### Local taxonomy corrections awaiting upstream sync
+Test the portable restore path locally with:
 
-`project-overrides.json` records source-backed display corrections. It does
-not edit the OpenDigger repository. As checked on 2026-12-06:
+```sh
+npm --prefix apps/landscape-web run landscape:build -- --portable
+```
 
-- The upstream interoperability category still references `mcp_servers`.
-  This site selects the existing `modelcontextprotocol` label instead;
-  OpenDigger already associates that label with AAIF.
-- The upstream sandbox category still references `agent_sandbox` and has no
-  `agent_substrate` project label. This site replaces that display entry with
-  Agent Substrate using CNCF and the project's official repository. The local
-  identifier is not published as an OpenDigger label or linked to OpenShare.
-  Its metrics are fetched from `github/agent-substrate/substrate`, never copied
-  from `kubernetes-sigs/agent-sandbox`. The projects are not aliases.
-
-Remove these corrections when the upstream taxonomy expresses the intended
-project selection; do not carry historical metrics across different projects.
+Normal local development generates the shell directly. The build itself does not publish or deploy; review local changes before committing or pushing.

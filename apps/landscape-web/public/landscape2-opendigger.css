@@ -1,5 +1,25 @@
 #item-view [data-opendigger-content] > :not(.od-project) { display: none !important; }
 .badge[title="Agentic AI"] { display: none !important; }
+
+/* A factual status, separate from the foundation/Ant Group footer. */
+main [role="listitem"][data-inactive-project] { position: relative; }
+.od-inactive-caption {
+  position: absolute;
+  inset: 2px 2px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 1px;
+  border: 1px solid #d4bc8c;
+  border-radius: 2px;
+  color: #694408;
+  background: #fff9eb;
+  font-size: 10px;
+  line-height: 1.15;
+  pointer-events: none;
+}
+.od-inactive-caption strong { font-weight: 650; }
+.od-inactive-caption time { font-size: 9px; white-space: nowrap; }
 [data-opendigger-badge-menu] { display: none !important; }
 
 .od-project {
@@ -44,6 +64,12 @@
 .od-health .od-field + .od-field { border-left: 1px solid var(--od-line); }
 .od-health .od-field dd { display: flex; align-items: baseline; flex-wrap: wrap; gap: .18rem .55rem; font-size: 1.24rem; }
 .od-health .od-field:first-child dd { color: #245c57; }
+.od-heading h2 .od-repo { display: inline-flex; margin-left: .6rem; vertical-align: middle; color: inherit; }
+.od-heading h2 .od-repo:hover { color: var(--od-accent); }
+.od-edge { display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding: .55rem 0; border-top: 1px solid var(--od-line); color: var(--od-muted); }
+.od-edge a { flex: 0 0 10rem; }
+.od-edge span { flex: 1 1 16rem; overflow-wrap: anywhere; }
+@media (min-width: 601px) { .od-health { grid-template-columns: repeat(4,minmax(0,1fr)); } }
 .od-field-context { color: var(--od-muted); font-size: .88rem; font-weight: 500; }
 .od-repo { color: #4d36a2; font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; text-decoration: none; }
 .od-repo:hover { text-decoration: underline; }
@@ -78,10 +104,10 @@
   .od-profile { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .od-profile .od-field:first-child { grid-column: 1 / -1; }
   .od-health { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .od-health .od-field:first-child { grid-column: 1 / -1; }
   .od-health .od-field { padding: .48rem .55rem; }
   .od-health .od-field + .od-field { border-top: 1px solid var(--od-line); }
-  .od-health .od-field:nth-child(2) { border-left: 0; }
+  .od-health .od-field:nth-child(3) { border-left: 0; }
+  .od-health .od-field:nth-child(2) { border-top: 0; }
   .od-health .od-field dd { font-size: 1rem; }
   .od-chart { padding-inline: .42rem; }
   .od-graph { grid-template-columns: 1.9rem minmax(0, 1fr); grid-template-rows: 114px 1.4rem; column-gap: .35rem; }

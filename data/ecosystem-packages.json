@@ -1,0 +1,338 @@
+{
+  "@modelcontextprotocol/sdk": [
+    "Model Context Protocol",
+    "MCP tool and resource exchange"
+  ],
+  "rmcp": [
+    "Model Context Protocol",
+    "MCP tool and resource exchange"
+  ],
+  "github.com/modelcontextprotocol/go-sdk": [
+    "Model Context Protocol",
+    "MCP tool and resource exchange"
+  ],
+  "github.com/mark3labs/mcp-go": [
+    "Model Context Protocol",
+    "MCP tool and resource exchange"
+  ],
+  "mcp": [
+    "Model Context Protocol",
+    "MCP tool and resource exchange"
+  ],
+  "fastmcp": [
+    "Model Context Protocol",
+    "MCP tool and resource exchange"
+  ],
+  "io.modelcontextprotocol.sdk:mcp": [
+    "Model Context Protocol",
+    "MCP tool and resource exchange"
+  ],
+  "ollama": [
+    "Ollama",
+    "local model calls"
+  ],
+  "ollama-js": [
+    "Ollama",
+    "local model calls"
+  ],
+  "github.com/ollama/ollama": [
+    "Ollama",
+    "local model calls"
+  ],
+  "ollama-rs": [
+    "Ollama",
+    "local model calls"
+  ],
+  "langchain-ollama": [
+    "Ollama",
+    "local model calls"
+  ],
+  "@langchain/ollama": [
+    "Ollama",
+    "local model calls"
+  ],
+  "ai": [
+    "Vercel AI SDK",
+    "model or streaming UI integration"
+  ],
+  "@ai-sdk/provider": [
+    "Vercel AI SDK",
+    "model or streaming UI integration"
+  ],
+  "@ai-sdk/react": [
+    "Vercel AI SDK",
+    "model or streaming UI integration"
+  ],
+  "@langchain/core": [
+    "LangChain",
+    "LLM application interfaces"
+  ],
+  "@langchain/community": [
+    "LangChain",
+    "LLM application interfaces"
+  ],
+  "langchain": [
+    "LangChain",
+    "LLM application interfaces"
+  ],
+  "@langchain/langgraph": [
+    "LangGraph",
+    "agent workflow graphs"
+  ],
+  "langgraph": [
+    "LangGraph",
+    "agent workflow graphs"
+  ],
+  "@qdrant/js-client-rest": [
+    "Qdrant",
+    "vector search"
+  ],
+  "qdrant-client": [
+    "Qdrant",
+    "vector search"
+  ],
+  "github.com/qdrant/go-client": [
+    "Qdrant",
+    "vector search"
+  ],
+  "@lancedb/lancedb": [
+    "LanceDB",
+    "vector search"
+  ],
+  "lancedb": [
+    "LanceDB",
+    "vector search"
+  ],
+  "@milvus-io/milvus2-sdk-node": [
+    "Milvus",
+    "vector search"
+  ],
+  "github.com/milvus-io/milvus-sdk-go/v2": [
+    "Milvus",
+    "vector search"
+  ],
+  "pymilvus": [
+    "Milvus",
+    "vector search"
+  ],
+  "weaviate-client": [
+    "Weaviate",
+    "vector search"
+  ],
+  "weaviate-ts-client": [
+    "Weaviate",
+    "vector search"
+  ],
+  "chromadb": [
+    "Chroma",
+    "vector storage"
+  ],
+  "chromadb-client": [
+    "Chroma",
+    "vector storage"
+  ],
+  "pgvector": [
+    "pgvector",
+    "PostgreSQL vector queries"
+  ],
+  "github.com/pgvector/pgvector-go": [
+    "pgvector",
+    "PostgreSQL vector queries"
+  ],
+  "@langfuse/core": [
+    "Langfuse",
+    "LLM tracing"
+  ],
+  "langfuse": [
+    "Langfuse",
+    "LLM tracing"
+  ],
+  "langfuse-node": [
+    "Langfuse",
+    "LLM tracing"
+  ],
+  "@ag-ui/core": [
+    "AG-UI",
+    "agent UI events"
+  ],
+  "@ag-ui/client": [
+    "AG-UI",
+    "agent UI events"
+  ],
+  "ag-ui-protocol": [
+    "AG-UI",
+    "agent UI events"
+  ],
+  "@a2a-js/sdk": [
+    "Agent2Agent (A2A) Project",
+    "agent communication"
+  ],
+  "a2a-sdk": [
+    "Agent2Agent (A2A) Project",
+    "agent communication"
+  ],
+  "github.com/a2aproject/a2a-go": [
+    "Agent2Agent (A2A) Project",
+    "agent communication"
+  ],
+  "@copilotkit/react-core": [
+    "CopilotKit",
+    "embedded AI assistants"
+  ],
+  "@mastra/core": [
+    "Mastra",
+    "agent workflows"
+  ],
+  "@huggingface/transformers": [
+    "Transformers",
+    "model loading"
+  ],
+  "transformers": [
+    "Transformers",
+    "model loading"
+  ],
+  "torch": [
+    "PyTorch",
+    "tensor operations"
+  ],
+  "tch": [
+    "PyTorch",
+    "tensor operations"
+  ],
+  "onnx": [
+    "ONNX",
+    "model interchange"
+  ],
+  "onnxruntime": [
+    "ONNX Runtime",
+    "model inference"
+  ],
+  "onnxruntime-node": [
+    "ONNX Runtime",
+    "model inference"
+  ],
+  "onnxruntime-web": [
+    "ONNX Runtime",
+    "model inference"
+  ],
+  "ort": [
+    "ONNX Runtime",
+    "model inference"
+  ],
+  "safetensors": [
+    "Safetensors",
+    "model weight files"
+  ],
+  "triton": [
+    "Triton",
+    "GPU kernels"
+  ],
+  "ray": [
+    "Ray",
+    "distributed execution"
+  ],
+  "vllm": [
+    "vLLM",
+    "model inference"
+  ],
+  "litellm": [
+    "LiteLLM",
+    "model provider routing"
+  ],
+  "gradio": [
+    "Gradio",
+    "web interfaces"
+  ],
+  "streamlit": [
+    "Streamlit",
+    "interactive web apps"
+  ],
+  "wandb": [
+    "Weights & Biases",
+    "experiment tracking"
+  ],
+  "mlflow": [
+    "MLflow",
+    "experiment tracking"
+  ],
+  "llama-index-core": [
+    "LlamaIndex",
+    "document indexing"
+  ],
+  "llama-index": [
+    "LlamaIndex",
+    "document indexing"
+  ],
+  "flashinfer-python": [
+    "FlashInfer",
+    "inference kernels"
+  ],
+  "jax": [
+    "JAX",
+    "numerical computation"
+  ],
+  "tensorflow": [
+    "Tensorflow",
+    "model execution"
+  ],
+  "keras": [
+    "Keras",
+    "neural network APIs"
+  ],
+  "mlx": [
+    "MLX",
+    "Apple silicon model execution"
+  ],
+  "modelscope": [
+    "ModelScope",
+    "model access"
+  ],
+  "sglang": [
+    "SGLang",
+    "model serving"
+  ],
+  "openvino": [
+    "OpenVINO",
+    "inference"
+  ],
+  "deepspeed": [
+    "DeepSpeed",
+    "distributed execution"
+  ],
+  "docling": [
+    "Docling Project",
+    "document conversion"
+  ],
+  "unstructured": [
+    "Unstructured",
+    "document processing"
+  ],
+  "openai-agents": [
+    "OpenAI Agents Python",
+    "agent workflows"
+  ],
+  "mem0ai": [
+    "Mem0",
+    "agent memory"
+  ],
+  "firecrawl-py": [
+    "Firecrawl",
+    "web extraction"
+  ],
+  "@mendable/firecrawl-js": [
+    "Firecrawl",
+    "web extraction"
+  ],
+  "github.com/agentgateway/agentgateway": [
+    "agentgateway",
+    "agent traffic routing"
+  ],
+  "org.apache.spark:spark-core_2.12": [
+    "Apache Spark",
+    "distributed data processing"
+  ],
+  "pyspark": [
+    "Apache Spark",
+    "distributed data processing"
+  ]
+}

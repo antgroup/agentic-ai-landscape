@@ -4,6 +4,7 @@
     ":foundations/linux_foundation/cncf/agent_sandbox": ":companies/google/agent_substrate"
   },
   "sources": {
+    ":companies/antgroup/kata_container": "https://katacontainers.io/",
     ":companies/anthropic/modelcontextprotocol": "https://blog.modelcontextprotocol.io/posts/2025-12-09-mcp-joins-agentic-ai-foundation/",
     ":companies/datastrato/gravitino": "https://gravitino.apache.org/",
     ":companies/netflix/iceberg": "https://iceberg.apache.org/",
@@ -11,21 +12,36 @@
     ":companies/google/agent_substrate": "https://www.cncf.io/projects/agent-substrate/"
   },
   "foundationAffiliations": {
+    ":companies/antgroup/kata_container": ":foundations/openinfra",
     ":companies/google/agent_substrate": ":foundations/linux_foundation/cncf",
     ":companies/datastrato/gravitino": ":foundations/apache",
     ":companies/netflix/iceberg": ":foundations/apache",
     ":companies/uber/hudi": ":foundations/apache"
+  },
+  "excludedAffiliations": {
+    ":companies/antgroup/kata_container": [":companies/antgroup"]
   },
   "namedLogoFallbacks": {
     "companies/vercel/agent_desktop": "Agent Desktop",
     "companies/vercel/agent_browser": "Agent Browser"
   },
   "representativeRepositories": {
+    "companies/antgroup/kata_container": "kata-containers/kata-containers",
     "companies/anthropic/modelcontextprotocol": "modelcontextprotocol/modelcontextprotocol",
     "companies/google/agent_substrate": "agent-substrate/substrate",
     "companies/datastrato/gravitino": "apache/gravitino",
     "companies/netflix/iceberg": "apache/iceberg",
     "companies/uber/hudi": "apache/hudi"
+  },
+  "categoryAssignments": {
+    ":companies/antgroup/kata_container": ["development_sandboxes"],
+    ":institutions/baai/flagos": ["pre_train_compiler_and_accelerator"],
+    ":companies/alibaba/modelscope": ["serving_artifacts_and_distribution"],
+    ":foundations/linux_foundation/lfai/onnx": ["serving_artifacts_and_distribution"],
+    ":projects/safetensors": ["serving_artifacts_and_distribution"],
+    ":foundations/linux_foundation/lfai/feast": ["data_integration"],
+    ":companies/antgroup/secretflow": ["data_privacy_and_federated_learning"],
+    ":companies/tongdun/ibond_flex": ["data_privacy_and_federated_learning"]
   },
   "localProjects": {}
 }

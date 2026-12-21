@@ -10,7 +10,7 @@ import type {
   OpenDiggerProjectDetail,
   ProjectTrend,
 } from "@/lib/opendigger-landscape-types";
-import { getLandscapeRepositoryHealth, knownLandscapeRepository } from "./landscape-repository-health";
+import { getLandscapeRepositoryHealth, getLatestLandscapeCommit, knownLandscapeRepository } from "./landscape-repository-health";
 
 const leaderboardBase = "https://selfoss.open-digger.cn/open_leaderboard/";
 const detailBase = "https://oss.open-digger.cn/";
@@ -32,7 +32,7 @@ type AntGroupProject = { name: string; repo: string; categories: string[]; descr
 const antGroupRoster: Record<string, AntGroupProject> = antGroupProjects;
 const antGroupRepositories = new Set(Object.values(antGroupRoster).map(({ repo }) => repo.toLowerCase()));
 export function isAntGroupLandscapeProject(id: string, aliases: string[] = []) {
-  return [id, ...aliases].some((label) => Object.hasOwn(antGroupRoster, label));
+  return [id, ...aliases].some((label) => label.startsWith(":companies/antgroup/") || Object.hasOwn(antGroupRoster, label));
 }
 
 type LocalProject = NonNullable<OpenDiggerProjectDetail["metadata"]> & { website: string; logo?: string; metricPath: string };
@@ -96,6 +96,7 @@ const foundationNames = new Map([
   [":foundations/linux_foundation/lfai", "LF AI & Data"],
   [":foundations/linux_foundation/pytorch", "PyTorch Foundation"],
   [":foundations/farama", "Farama Foundation"],
+  [":foundations/openinfra", "OpenInfra"],
   [":foundations/linux_foundation", "Linux Foundation"],
 ]);
 const verifiedFoundations: Record<string, string> = projectOverrides.foundationAffiliations;
@@ -106,6 +107,7 @@ const supplementalCategories = [
   ["model_infra", "cloud_native_configuration", "Cloud-native configuration"],
   ["model_infra", "serving_artifacts_and_distribution", "Serving · Artifacts & distribution"],
   ["model_infra", "data_processing", "Data · Processing"],
+  ["model_infra", "data_privacy_and_federated_learning", "Data · Privacy & federated learning"],
 ] as const;
 
 function addAntGroupCategories(groups: LandscapeGroup[]) {
@@ -116,7 +118,8 @@ function addAntGroupCategories(groups: LandscapeGroup[]) {
   for (const group of groups) {
     for (const category of group.categories) {
       const additions = Object.entries(antGroupRoster).filter(([, project]) => project.categories.includes(category.id)).map(([id]) => id);
-      category.projectIds = [...new Set([...category.projectIds, ...additions])];
+      const assignments = Object.entries(projectOverrides.categoryAssignments).filter(([, ids]) => (ids as string[]).includes(category.id)).map(([id]) => id);
+      category.projectIds = [...new Set([...category.projectIds, ...additions, ...assignments])];
     }
   }
   return groups;
@@ -132,7 +135,7 @@ async function readTaxonomy(path: string, revalidate = 300): Promise<TaxonomyNod
   const source = response?.ok || response?.status === 404 ? response : await fetchPublic(
     `https://api.github.com/repos/${githubProject}/contents/${path}?ref=master`,
     revalidate,
-    { Accept: "application/vnd.github.raw+json" },
+    { Accept: "application/vnd.github.raw+json", ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}) },
   );
   if (source.status === 404) return null;
   if (!source.ok) throw new Error(`OpenDigger taxonomy returned HTTP ${source.status}`);
@@ -170,8 +173,8 @@ async function getTaxonomy(): Promise<LandscapeGroup[]> {
     const group = await readTaxonomy(`${path}/index.yml`) ?? await readTaxonomy(`${path}.yml`);
     if (!group?.name) throw new Error(`Missing OpenDigger layer ${id}`);
     const categories = await Promise.all(childLabels(group).map((child) => readCategory(`${path}/${child}`, child)));
-    const direct = projectLabels(group);
-    if (direct.length) categories.push({ id: "other", name: "Other projects", projectIds: direct });
+    // Direct layer-level labels need a reviewed technical placement. Never
+    // invent an Other projects bucket; explicit assignments are added below.
     return { id, name: group.name, categories };
   })));
 }
@@ -198,7 +201,7 @@ export async function getOpenDiggerLandscape(): Promise<OpenDiggerLandscape> {
       const metadata = await getOpenDiggerProjectMetadata(parts).catch(() => null);
       const scope = [...new Set((metadata?.repos ?? []).filter(({ platform }) => platform === "GitHub").map(({ name }) => name.toLowerCase()))].sort();
       if (!metadata || !scope.length) continue;
-      const foundations = projectFoundations(id, metadata.labels ?? [], affiliations);
+      const foundations = projectFoundations(id, metadata, affiliations);
       const profile = { labels: metadata.labels, description: metadata.description };
       const repositoryName = knownLandscapeRepository(metadata, representativeFor(parts.join("/")));
       const project = published ? { ...published, foundations, profile, repositoryName } : {
@@ -235,13 +238,20 @@ async function getFoundationAffiliations() {
     const node = await (async () => await readTaxonomy(`${path}/index.yml`) ?? await readTaxonomy(`${path}.yml`))().catch(() => null);
     return { id, node };
   }));
-  return definitions.flatMap(({ id, node }) => projectLabels(node ?? {}).map((project) => ({ id, project })));
+  return definitions.flatMap(({ id, node }) => [
+    ...projectLabels(node ?? {}).map((project) => ({ id, project, scopes: [] as string[] })),
+    { id, project: "", scopes: (node?.data?.platforms ?? []).filter((p) => p.name === "GitHub")
+      .flatMap((p) => [...p.orgs ?? [], ...p.repos ?? []].map(({ name }) => name.toLowerCase())) },
+  ]);
 }
 
-function projectFoundations(id: string, labels: NonNullable<NonNullable<OpenDiggerProjectDetail["metadata"]>["labels"]>, affiliations: { id: string; project: string }[]) {
+function projectFoundations(id: string, metadata: NonNullable<OpenDiggerProjectDetail["metadata"]>, affiliations: { id: string; project: string; scopes: string[] }[]) {
+  const labels = metadata.labels ?? [];
+  const repositories = (metadata.repos ?? []).filter((p) => p.platform === "GitHub").map((p) => p.name.toLowerCase());
   const evidence = [
     ...labels.filter((label) => label.type === "Foundation" && label.id.startsWith(":foundations/")),
-    ...affiliations.filter((entry) => entry.project === id).map((entry) => ({ id: entry.id, name: foundationNames.get(entry.id)! })),
+    ...affiliations.filter((entry) => entry.project === id || entry.scopes.some((scope) => repositories.some((repo) => repo === scope || (!scope.includes("/") && repo.startsWith(`${scope}/`)))))
+      .map((entry) => ({ id: entry.id, name: foundationNames.get(entry.id)! })),
   ];
   const ownedBy = [...foundationNames].find(([prefix]) => id.startsWith(`${prefix}/`));
   if (ownedBy) evidence.push({ id: ownedBy[0], name: ownedBy[1] });
@@ -268,10 +278,13 @@ export async function getOpenDiggerProjectMetadata(parts: string[]) {
   const ant = antGroupRoster[id];
   const verified = ant?.foundation ?? verifiedFoundations[id];
   const withFoundation = (metadata: OpenDiggerProjectDetail["metadata"]) => {
+    const excluded = (projectOverrides.excludedAffiliations as Record<string, string[]>)[id] ?? [];
+    if (metadata && excluded.length) metadata = { ...metadata, labels: metadata.labels?.filter((label) => !excluded.includes(label.id)) };
     if (!metadata || !verified || metadata.labels?.some(({ id }) => id === verified)) return metadata;
     return { ...metadata, labels: [...metadata.labels ?? [], { id: verified, name: foundationNames.get(verified) ?? verified, type: "Foundation" }] };
   };
-  if (published?.repos?.some(({ platform }) => platform === "GitHub")) return withFoundation(published);
+  if (published?.repos?.some(({ platform }) => platform === "GitHub") && (published.name || ant?.name)) return withFoundation({ ...published,
+    name: published.name ?? ant?.name ?? parts.at(-1), description: published.description ?? ant?.description });
   const label = await (async () => await readTaxonomy(`labeled_data/${path}.yml`) ??
     await readTaxonomy(`labeled_data/${path}/index.yml`))().catch(() => null);
   if (!label) return withFoundation(published ?? (ant ? {
@@ -284,6 +297,12 @@ export async function getOpenDiggerProjectMetadata(parts: string[]) {
 }
 
 export async function getOpenDiggerProjectSection(parts: string[], month: string, section: string) {
+  if (section === "activity") {
+    const preferred = representativeFor(parts.join("/"));
+    const metadata = preferred ? {} : await getOpenDiggerProjectMetadata(parts);
+    if (!metadata) throw new Error("Repository metadata unavailable");
+    return { activity: await getLatestLandscapeCommit(metadata, month, preferred) };
+  }
   if (section === "profile") {
     const metadata = await getOpenDiggerProjectMetadata(parts);
     if (!metadata) throw new Error("Profile unavailable");

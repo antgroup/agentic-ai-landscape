@@ -1,4 +1,13 @@
 {
+  ":companies/anthropic/skills": ["duplicate_scope", "Anthropic's example skills collection is not the AAIF Agent Skills standard, which is represented by agent_skills."],
+  ":companies/antgroup/inclusionai": ["aggregate_scope", "The broad model organization overlaps individually classified infrastructure projects; do not display it as a separate runtime project."],
+  ":companies/antgroup/aq-medai": ["model_scope", "A domain-model organization, outside the infrastructure map's project scope."],
+  ":companies/bytedance/seed": ["model_scope", "Model releases and research are outside this infrastructure map."],
+  ":companies/modelbest/openbmb": ["aggregate_scope", "Broad model and research organization without a single infrastructure role; include specific tools separately."],
+  ":companies/deepseek/deepseek_r1": ["model_scope", "Model release, not an infrastructure project."],
+  ":companies/deepseek/deepseek_v3": ["model_scope", "Model release, not an infrastructure project."],
+  ":companies/deepseek/deepseek_vl2": ["model_scope", "Model release, not an infrastructure project."],
+  ":companies/horizon_robotics/sparse4d": ["model_scope", "A perception model implementation rather than reusable model infrastructure."],
   ":communities/esengine/deepseek_reasonix": ["archived", "The maintainer archived the coding-agent repository in November 2026."],
   ":companies/openmind/om1": ["archived", "The maintainer stopped active development and archived OM1 in November 2026."],
   ":companies/daytona/daytona": ["archived", "Core development moved to a private codebase; the public sandbox repository is read-only."],

@@ -69,6 +69,15 @@ function commitDate(item: Commit | undefined) {
   return date && Number.isFinite(Date.parse(date)) ? date : null;
 }
 
+export async function getLatestLandscapeCommit(metadata: NonNullable<OpenDiggerProjectDetail["metadata"]>, month: string, preferredRepo?: string) {
+  const name = knownLandscapeRepository(metadata, preferredRepo) ?? await representativeRepo(metadata, month);
+  if (!name) throw new Error("Repository not resolved");
+  const response = await githubFetch(new URL(`/repos/${name}/commits?per_page=1`, githubApi), 86400);
+  const latestCommitAt = commitDate((await response.json() as Commit[])[0]);
+  if (!latestCommitAt) throw new Error("Latest commit unavailable");
+  return { name, latestCommitAt };
+}
+
 async function commitDates(repo: string) {
   const url = new URL(`/repos/${repo}/commits?per_page=1`, githubApi);
   const latest = await githubFetch(url, 3600);
@@ -88,8 +97,12 @@ export async function getLandscapeRepositoryHealth(metadata: NonNullable<OpenDig
   if (!name) return null;
   const [repository, dates] = await Promise.all([
     githubFetch(new URL(`/repos/${name}`, githubApi), 6 * 3600)
-      .then(async (response) => response.ok ? await response.json() as { full_name?: string; language?: string } : null).catch(() => null),
+      .then(async (response) => ({
+        ...await response.json() as { full_name?: string; language?: string; stargazers_count?: number },
+        month: new Date(response.headers.get("date") || Date.now()).toISOString().slice(0, 7),
+      })).catch(() => null),
     commitDates(name).catch(() => ({ firstCommitAt: null, latestCommitAt: null })),
   ]);
-  return { name: githubRepo(repository?.full_name ?? "") ?? name, language: repository?.language ?? null, ...dates };
+  return { name: githubRepo(repository?.full_name ?? "") ?? name, language: repository?.language ?? null,
+    stars: repository?.stargazers_count ?? null, starsMonth: repository?.month ?? "", ...dates };
 }

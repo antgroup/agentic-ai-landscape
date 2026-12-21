@@ -22,9 +22,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ labe
   try {
     const section = new URL(request.url).searchParams.get("section");
     if (section) {
-      if (!["profile", "metrics", "repository"].includes(section)) return Response.json({ error: "Invalid section" }, { status: 400 });
+      if (!["profile", "metrics", "repository", "activity"].includes(section)) return Response.json({ error: "Invalid section" }, { status: 400 });
       const key = `${label.join("/")}:${month}:${section}`;
-      const age = section === "metrics" ? 86400 : section === "profile" ? 300 : 3600;
+      const age = section === "metrics" || section === "activity" ? 86400 : section === "profile" ? 300 : 3600;
       const cached = cache.get(key);
       // Persistent upstream fetch caching and CDN headers also cover cold instances.
       const elapsed = cached ? Date.now() - cached.time : Infinity;

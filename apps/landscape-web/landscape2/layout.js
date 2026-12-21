@@ -1,5 +1,6 @@
 /* A small layout adapter; project cards and application behavior are upstream. */
 (() => {
+  const itemByName = new Map((window.baseDS?.items ?? []).map((item) => [item.name, item]));
   const featuredByName = new Map((window.baseDS?.items ?? []).filter((item) => item.featured?.label)
     .map((item) => [item.name, item.featured.label]));
   const antGroupByName = new Map((window.baseDS?.items ?? []).filter((item) => item.antGroup)
@@ -127,10 +128,12 @@
       caption.textContent = shortFoundation[label];
     });
     document.querySelectorAll('[data-compact-grid] [role="listitem"], [id^="card_"] > [role="list"] > [role="listitem"]').forEach((tile) => {
-      if (tile.hasAttribute('data-antgroup-tile')) return;
       const name = tile.getAttribute('aria-label') ??
         tile.querySelector('button[aria-label^="Open "]')?.getAttribute('aria-label')?.slice(5, -5) ??
         tile.querySelector('img[alt$=" logo"]')?.alt.slice(0, -5);
+      const item = itemByName.get(name);
+      if (item && Number.isFinite(item.displayOrder)) tile.style.order = String(item.displayOrder);
+      if (tile.hasAttribute('data-antgroup-tile')) return;
       const ant = antGroupByName.get(name);
       if (!ant) return;
       tile.dataset.antgroupTile = '';

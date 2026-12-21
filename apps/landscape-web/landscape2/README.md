@@ -4,7 +4,7 @@ The homepage runs [CNCF landscape2](https://github.com/cncf/landscape2), pinned 
 
 ## Runtime data
 
-The [OpenDigger Agentic AI taxonomy](https://github.com/X-lab2017/open-digger/tree/master/labeled_data/technology/agentic_ai) defines project membership and categories. The latest available completed-month project leaderboard supplies activity signals. Labels need a GitHub repository or organization; a missing monthly rank does not by itself exclude a project. If the taxonomy is unavailable, the leaderboard provides a fallback inventory.
+The [OpenDigger Agentic AI taxonomy](https://github.com/X-lab2017/open-digger/tree/master/labeled_data/technology/agentic_ai) defines project membership and categories. The latest available completed-month project leaderboard supplies activity signals. Labels need a GitHub repository or organization; a missing monthly rank does not by itself exclude a project. Layer-level labels need an explicit technical placement; unclassified entries are omitted rather than shown in an Other projects bucket. If taxonomy loading fails, the live dataset reports an error rather than inventing categories.
 
 `lib/server/opendigger-landscape.ts` resolves labels, metadata, affiliations and metrics. `lib/server/landscape2-live.ts` converts them to landscape2's `baseDS`, `statsDS` and on-demand JSON datasets. Equivalent labels with the same name and GitHub scope are deduplicated; the reviewed Ant Group mapping also resolves matching representative repositories.
 
@@ -16,7 +16,9 @@ The live map adds these curation layers:
 | [project-overrides.json](project-overrides.json) | Records sourced corrections, display replacements, representative repositories and temporary local project definitions. |
 | [antgroup-projects.json](antgroup-projects.json) | Adds a reviewed Ant Group ecosystem selection and category mapping. Its footer is a display marker, not a governance claim. |
 
-Foundation affiliations use featured tiles. Ordinary tiles have a consistent size; the Ant Group selection appears at the end of its categories using that ordinary size. Agent Infra is pink and Model Infra is purple. `layout.js` and `theme.css` adapt category widths and mobile layout.
+Foundation affiliations take precedence over company highlights and use featured tiles at the start of each category. Ordinary projects follow, then non-foundation Ant Group projects. Within each group, projects use descending OpenRank from the latest available month, with missing values last and names breaking ties. Ordinary tiles have a consistent size. Agent Infra is pink and Model Infra is purple. `layout.js` and `theme.css` adapt category widths and mobile layout.
+
+Ant Group project labels are recognized by their canonical company identifier as well as the reviewed supplementary roster, so labels such as OpenSPG do not depend on a manually maintained highlight list. OpenInfra's organization membership is also resolved: Kata Containers uses the OpenInfra label, not an Ant Group footer.
 
 ### Project identity and scope
 
@@ -31,6 +33,8 @@ MCP uses the existing protocol organization label, not the single MCP Servers re
 ### Loading and caching
 
 The project dialog loads Profile, monthly metrics and repository information independently. Profile data already present in the homepage dataset is shown immediately. Browser session caching, server request coalescing and CDN caching reduce repeat requests; failed repository lookups offer a retry.
+
+Visible tiles also request a lightweight latest-commit check, limited to three concurrent requests and cached daily. When the representative repository's default branch has no commit within 365 days, the tile shows Inactive and the last commit date. An unavailable or failed lookup stays unknown and never produces an inactive label. This measures the linked representative repository, not every repository in a project organization.
 
 Taxonomy and assembled datasets have five-minute cache windows. Monthly detail metrics have a one-day revalidation window; repository details use shorter caches. See the API route for exact response lifetimes. Upstream updates therefore need no CSV refresh or website rebuild, but they are not guaranteed to appear instantly.
 

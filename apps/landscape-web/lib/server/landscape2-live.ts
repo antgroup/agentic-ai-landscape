@@ -1,4 +1,5 @@
 import "server-only";
+import ecosystem from "../../../../data/landscape-ecosystem.json";
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -33,13 +34,15 @@ const logo = (avatar: string) => avatar?.startsWith("https://oss.open-digger.cn/
 
 type Location = { category: string; subcategory: string };
 
-function buildDatasets(data: OpenDiggerLandscape) {
+export function buildDatasets(data: OpenDiggerLandscape) {
+  if (!data.groups) throw new Error("Landscape classification is temporarily unavailable");
   const locations = new Map<string, Location[]>();
   const layers = new Map<string, Set<string>>();
   for (const group of data.groups ?? []) {
     const names = new Set<string>();
     layers.set(group.name, names);
     for (const sub of group.categories) {
+      if (sub.id === "other" || sub.name === "Other projects") continue;
       const category = group.id === "agent_infra" ? stages[sub.id] ?? group.name :
         group.id === "model_infra" ? "Model Infrastructure" : group.name;
       names.add(category);
@@ -55,14 +58,17 @@ function buildDatasets(data: OpenDiggerLandscape) {
 
   const groupsByCategory = new Map<string, Map<string, Set<string>>>();
   const itemIds = new Set<string>();
-  const selected = data.projects.map((project) => ({ project, antGroup: isAntGroupLandscapeProject(project.id, project.aliases) }))
-    .filter(({ project, antGroup }) => antGroup || ![project.id, ...project.aliases ?? []].some((id) => excludedLabels.has(id)))
-    .sort((a, b) => Number(a.antGroup) - Number(b.antGroup));
-  const items = selected.map(({ project, antGroup }) => {
+  const selected = data.projects.map((project) => ({ project, antGroup: !project.foundations?.length && isAntGroupLandscapeProject(project.id, project.aliases) }))
+    .filter(({ project }) => ![project.id, ...project.aliases ?? []].some((id) => excludedLabels.has(id)) &&
+      [project.id, ...project.aliases ?? []].some((id) => locations.has(id)))
+    .sort((a, b) => {
+      const tier = (entry: typeof a) => entry.project.foundations?.length ? 0 : entry.antGroup ? 2 : 1;
+      return tier(a) - tier(b) || (b.project.openrank ?? -Infinity) - (a.project.openrank ?? -Infinity) || a.project.name.localeCompare(b.project.name);
+    });
+  const items = selected.map(({ project, antGroup }, displayOrder) => {
     const matched = [...new Map([project.id, ...project.aliases ?? []].flatMap((id) => locations.get(id) ?? [])
       .map((location) => [JSON.stringify(location), location])).values()];
-    const memberships = (matched.length ? matched : [{ category: "Unclassified", subcategory: "Other projects" }])
-      .sort((a, b) => order(a.category) - order(b.category));
+    const memberships = matched.sort((a, b) => order(a.category) - order(b.category));
     const [primary, ...additionalCategories] = memberships;
     let id = [primary.category, primary.subcategory, project.name].map(slug).join("--");
     if (itemIds.has(id)) id += `--${project.id.slice(1).split("/").map(slug).join("--")}`;
@@ -89,10 +95,10 @@ function buildDatasets(data: OpenDiggerLandscape) {
       metrics_source: local ? `OpenDigger repository metrics: ${local.metricPath}` : "OpenDigger Agentic AI Project leaderboard",
     };
     return {
-      id, ...primary, name: project.name,
+      id, ...primary, name: project.name, displayOrder,
       logo: local?.logo ?? (labelPath ? `api/landscape-live/logo/${labelPath}?v=4` : logo(project.avatar)),
       ...(additionalCategories.length ? { additional_categories: additionalCategories } : {}),
-      ...(project.foundations?.length && !antGroup ? { featured: { label: project.foundations.join(" / "), order: 0 } } : {}),
+      ...(project.foundations?.length ? { featured: { label: project.foundations.join(" / "), order: displayOrder } } : {}),
       ...(antGroup ? { antGroup: { foundations: project.foundations ?? [] } } : {}),
       oss: true, maturity: "open-source",
       description: project.description === project.name ? "" : project.description,
@@ -101,6 +107,7 @@ function buildDatasets(data: OpenDiggerLandscape) {
       open_digger: {
         ...(labelPath ? { path: labelPath } : {}),
         participants: project.participants,
+        openrank: project.openrank,
         profile: project.profile,
         repositoryName: project.repositoryName,
         projectUrl,
@@ -112,7 +119,6 @@ function buildDatasets(data: OpenDiggerLandscape) {
     name, normalized_name: slug(name),
     subcategories: [...subs.keys()].sort((a, b) => a.localeCompare(b)).map((name) => ({ name, normalized_name: slug(name) })),
   }));
-  if (groupsByCategory.has("Unclassified")) layers.set("Unclassified", new Set(["Unclassified"]));
   const groups = [{ name: "All projects", normalized_name: "agent-model-infra", categories: categories.map((category) => category.name) },
     ...[...layers].map(([name, names]) => ({ name, normalized_name: slug(name), categories: [...names].filter((name) => groupsByCategory.has(name)) }))
       .filter((group) => group.categories.length)];
@@ -124,16 +130,16 @@ function buildDatasets(data: OpenDiggerLandscape) {
     maturity: { "open-source": items.length }, projects: items.length,
   } };
   const baseItems = items.map((item) => ({
-    id: item.id, category: item.category, subcategory: item.subcategory, name: item.name,
+    id: item.id, category: item.category, subcategory: item.subcategory, name: item.name, displayOrder: item.displayOrder,
     logo: item.logo, oss: item.oss, maturity: item.maturity, description: item.description,
     additional_categories: item.additional_categories, open_digger: item.open_digger, featured: item.featured, antGroup: item.antGroup,
   }));
   const apiItems = items.map((item) => ({
-    id: item.id, category: item.category, subcategory: item.subcategory, name: item.name,
+    id: item.id, category: item.category, subcategory: item.subcategory, name: item.name, displayOrder: item.displayOrder,
     logo_url: item.logo, oss: item.oss, maturity: item.maturity, description: item.description,
     additional_categories: item.additional_categories, annotations: item.annotations, other_links: item.other_links, featured: item.featured, antGroup: item.antGroup,
   }));
-  const dataParts = { categories, groups, items: baseItems, openDiggerMonth: data.month };
+  const dataParts = { categories, groups, items: baseItems, openDiggerMonth: data.month, ecosystem };
   const leaderboard = `${openShare}/open-leaderboard?scope=Agentic%20AI&amp;unit=Project&amp;timeType=month&amp;time=${data.month}&amp;search=&amp;page=1`;
   const metrics = data.projects.some((project) => project.rank !== null) ? `OpenDigger ${data.month}` : "OpenDigger leaderboard";
   const banner = `<a href="${leaderboard}" target="_blank" rel="noreferrer">${metrics}</a> · ${items.length} selected GitHub projects · <a href="${taxonomy}" target="_blank" rel="noreferrer">Labels</a>${data.groups ? "" : " · Classification unavailable"} · `;

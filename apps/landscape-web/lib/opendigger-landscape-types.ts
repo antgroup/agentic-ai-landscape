@@ -32,6 +32,8 @@ export type OpenDiggerLandscape = {
 export type ProjectTrend = { month: string; value: number }[];
 
 export type LandscapeRepositoryHealth = {
+  stars: number | null;
+  starsMonth: string;
   name: string;
   language: string | null;
   firstCommitAt: string | null;

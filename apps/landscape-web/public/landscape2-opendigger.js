@@ -10,7 +10,7 @@
   if (!month) return;
 
   const values = new Map();
-  const cacheKey = (url) => `od-detail-v4:${url}`;
+  const cacheKey = (url) => `od-detail-v5:${url}`;
   function readCache(url) {
     try {
       const cached = JSON.parse(sessionStorage.getItem(cacheKey(url)));
@@ -39,6 +39,65 @@
   const itemsByName = new Map((base.items ?? []).map((item) => [item.name, item]));
   const sectionUrl = (project, section) =>
     `/api/landscape-live/project/${project.path}?month=${encodeURIComponent(month)}&section=${section}`;
+
+  // Check only tiles entering the viewport, with bounded concurrency. A failed
+  // lookup is unknown, never evidence of inactivity. Reuse daily cached dates.
+  const activityById = new Map();
+  const observedTiles = new WeakSet();
+  const activityQueued = new Set();
+  const activityQueue = [];
+  let activityRequests = 0;
+  function tileItem(tile) {
+    const name = tile.getAttribute("aria-label") ?? tile.querySelector('img[alt$=" logo"]')?.alt.slice(0, -5);
+    return itemsByName.get(name);
+  }
+  function showActivity(tile, activity) {
+    const timestamp = Date.parse(activity.latestCommitAt);
+    const inactive = Number.isFinite(timestamp) && Date.now() - timestamp > 365 * 86400000;
+    tile.querySelector('[data-inactive-caption]')?.remove();
+    tile.toggleAttribute('data-inactive-project', inactive);
+    if (!inactive) return;
+    const caption = el('span', null, 'od-inactive-caption');
+    caption.dataset.inactiveCaption = '';
+    caption.title = `No commits on ${activity.name}'s default branch for over 12 months. Last commit: ${activity.latestCommitAt.slice(0, 10)}`;
+    caption.setAttribute('aria-label', caption.title);
+    const date = el('time', activity.latestCommitAt.slice(0, 10));
+    date.dateTime = activity.latestCommitAt;
+    caption.append(el('strong', 'Inactive'), date);
+    tile.append(caption);
+  }
+  function drainActivity() {
+    while (activityRequests < 3 && activityQueue.length) {
+      const item = activityQueue.shift();
+      activityRequests++;
+      load(sectionUrl(item.open_digger, 'activity'), ({ activity }) => {
+        if (!activity?.latestCommitAt) return;
+        activityById.set(item.id, activity);
+        document.querySelectorAll('main [role="listitem"]').forEach((tile) => {
+          if (tileItem(tile)?.id === item.id) showActivity(tile, activity);
+        });
+      }).catch(() => {}).finally(() => { activityRequests--; drainActivity(); });
+    }
+  }
+  const activityObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      activityObserver.unobserve(entry.target);
+      const item = tileItem(entry.target);
+      if (!item?.open_digger?.path) continue;
+      if (activityById.has(item.id)) showActivity(entry.target, activityById.get(item.id));
+      else if (!activityQueued.has(item.id)) { activityQueued.add(item.id); activityQueue.push(item); }
+    }
+    drainActivity();
+  }, { rootMargin: '120px' }) : null;
+  function observeActivity() {
+    if (!activityObserver) return;
+    document.querySelectorAll('main [role="listitem"]').forEach((tile) => {
+      if (observedTiles.has(tile)) return;
+      observedTiles.add(tile);
+      activityObserver.observe(tile);
+    });
+  }
 
   const prefetching = new Set();
   function prefetch(tile) {
@@ -118,18 +177,61 @@
     return time;
   }
 
-  function healthSection(project, repository, state = "ready") {
-    const repoLink = repository ? el("a", repository.name, "od-repo") : null;
-    if (repoLink) {
-      repoLink.href = `https://github.com/${repository.name.split("/").map(encodeURIComponent).join("/")}`;
-      repoLink.target = "_blank";
-      repoLink.rel = "noreferrer";
-      repoLink.title = "GitHub repository used for language and commit dates";
+  function linkRepo(title, name, platform = "github") {
+    if (!name || !/^[\w.-]+\/[\w.-]+$/.test(name)) return;
+    const link = el("a", null, "od-repo");
+    link.href = "https://" + platform + ".com/" + name;
+    link.target = "_blank";
+    link.rel = "noreferrer";
+    link.title = (platform === "github" ? "GitHub: " : "Gitee: ") + name;
+    link.setAttribute("aria-label", link.title);
+    const icon = svgNode("svg", {viewBox:"0 0 16 16", width:23, height:23, fill:"currentColor"});
+    icon.append(svgNode("path", {d: platform === "github"
+      ? "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.82 1.23.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.74.54 1.49l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"
+      : "M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0M12 5H6v5h4V9H7V7h5v4q0 1-1 1H5q-1 0-1-1V5q0-2 2-2h6Z", "fill-rule":"evenodd"}));
+    link.append(icon);
+    title.querySelector(".od-repo")?.remove();
+    title.append(link);
+  }
+
+  function ecosystem(name) {
+    const group = section("Ecosystem");
+    const graph = base.ecosystem;
+    for (const [direction, counterpart, label] of [["consumer","provider","Uses"], ["provider","consumer","Used by"]]) {
+      const rows = (graph?.edges ?? []).filter(edge => edge[direction] === name && itemsByName.has(edge[counterpart]));
+      if (!rows.length) continue;
+      const score = edge => {
+        const other = edge[counterpart];
+        return Math.log1p(graph.stars[other]?.[1] ?? 0) + Math.log1p(itemsByName.get(other).open_digger.openrank ?? 0);
+      };
+      group.append(el("h4", label));
+      const more = el("details");
+      more.append(el("summary", "Show " + (rows.length - 4) + " more"));
+      for (const [index,edge] of rows.sort((a,b) => score(b)-score(a)).entries()) {
+        const row = el("div", null, "od-edge");
+        const source = el("a", edge[counterpart], "od-repo");
+        source.href = edge.source;
+        source.target = "_blank";
+        source.rel = "noreferrer";
+        source.title = "View evidence · " + edge.checked;
+        const prefix = {protocol:"Protocol support: ", integration:"Integration: "}[edge.type] ?? "";
+        row.append(source, el("span", prefix + edge.usage));
+        (index < 4 ? group : more).append(row);
+      }
+      if (rows.length > 4) group.append(more);
     }
-    const health = section("Project health", repoLink);
+    if (!group.querySelector("h4")) group.append(el("p","No verified connections to other landscape projects yet.", "od-empty"));
+    return group;
+  }
+
+  function healthSection(project, repository, state = "ready") {
+    const health = section("Project health");
     const list = el("dl", null, "od-health");
     const missing = state === "loading" ? "Loading…" : "Temporarily unavailable";
-    list.append(field("Participants", format(project.participants), monthDate.format(end)),
+    const stars = repository?.stars;
+    list.append(field("Stars", Number.isFinite(stars) ? compact.format(stars) : missing,
+      repository?.starsMonth ? monthDate.format(asMonth(repository.starsMonth)) : null),
+      field("Participants", format(project.participants), monthDate.format(end)),
       field("First commit", commitTime(repository?.firstCommitAt) ?? missing), field("Latest commit", commitTime(repository?.latestCommitAt) ?? missing));
     health.append(list);
     return health;
@@ -261,6 +363,7 @@
   }
 
   function attach() {
+    observeActivity();
     // The upstream summary repeats shared landscape membership and OSS status.
     // Use the actual technical category in that existing badge position.
     document.querySelectorAll('.badge[title="Agentic AI"]').forEach((badge) => {
@@ -325,7 +428,15 @@
     const repositoryUrl = sectionUrl(project, "repository");
     let metadata = project.profile ?? null;
     const warmRepository = readCache(repositoryUrl)?.data.repository;
-    let repository = warmRepository ?? (project.repositoryName ? { name: project.repositoryName } : null);
+    const snapshot = base.ecosystem?.stars[item.name];
+    let repository = warmRepository ?? { name: project.repositoryName ?? snapshot?.[0] };
+    function syncRepo() {
+      if (snapshot && repository?.name?.toLowerCase() === snapshot[0].toLowerCase() && repository.stars == null)
+        repository = { ...repository, stars: snapshot[1], starsMonth: base.ecosystem.month };
+      if (repository?.name) linkRepo(title, repository.name);
+      else linkRepo(title, metadata?.repos?.find(r => r.platform.toLowerCase() === "gitee")?.name, "gitee");
+    }
+    syncRepo();
     let participants = project.participants;
     let profile = metadata ? profileSection(metadata, repository) : section("Project profile");
     if (!metadata) profile.append(el("p", "Loading profile…", "od-empty"));
@@ -333,12 +444,13 @@
     let health = healthSection(project, repository, repositoryState);
     let trend = section("OpenRank");
     trend.append(el("p", "Loading OpenRank…", "od-empty"));
-    panel.append(profile, health, trend);
+    panel.append(profile, health, trend, ecosystem(item.name));
     const renderProfile = () => { const next = profileSection(metadata, repository); profile.replaceWith(next); profile = next; };
     const renderHealth = () => { const next = healthSection({ participants }, repository, repositoryState); health.replaceWith(next); health = next; };
     load(sectionUrl(project, "profile"), (data) => {
       if (!panel.isConnected) return;
       metadata = data.metadata ?? metadata;
+      syncRepo();
       if (metadata?.description && metadata.description !== item.name) {
         description.textContent = metadata.description;
         description.hidden = false;
@@ -359,6 +471,7 @@
     const loadRepository = () => load(repositoryUrl, (data) => {
       if (!panel.isConnected) return;
       repository = data.repository;
+      syncRepo();
       repositoryState = "ready";
       if (metadata) renderProfile();
       renderHealth();

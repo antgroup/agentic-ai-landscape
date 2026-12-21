@@ -1,4 +1,10 @@
 {
+  ":companies/antgroup/openspg": {
+    "name": "OpenSPG",
+    "repo": "OpenSPG/KAG",
+    "categories": ["memory_knowledge_and_context"],
+    "description": "Knowledge graph and knowledge-augmented generation infrastructure developed by Ant Group with OpenKG."
+  },
   ":companies/antgroup/akernel": {
     "name": "AKernel",
     "repo": "inclusionAI/AKernel",
@@ -8,14 +14,6 @@
       "compute_and_scheduling"
     ],
     "description": "Programmable datacenter-scale infrastructure for agents and sandbox resources."
-  },
-  ":companies/antgroup/kata_container": {
-    "name": "Kata Containers",
-    "repo": "kata-containers/kata-containers",
-    "categories": [
-      "development_sandboxes"
-    ],
-    "description": "Lightweight virtual machines for workload isolation."
   },
   ":companies/antgroup/asterinas": {
     "name": "Asterinas",

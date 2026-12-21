@@ -1,0 +1,22 @@
+apps/landscape-web/landscape2/site-snapshot.json
+  s_845b1f56e6c003::t_7a676482c54a49 3-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "b911eadc9dea58de14dcfbd741dfca4069ccd1d3",
+  "prompts": {},
+  "sessions": {
+    "s_845b1f56e6c003": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f8e28-fb3f-7540-82c8-1a93ec4bd47e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "xiaoya <xiaxiaoya.xxy@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_7a676482c54a49": 202
+  }
+}

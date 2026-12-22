@@ -56,6 +56,21 @@ Project labels and GitHub scopes are maintained in [OpenDigger](https://github.c
 
 
 
+## License
+
+Project code, including the web app and analysis scripts, is licensed under the
+[Apache License 2.0](LICENSE).
+
+The project's own [datasets](data/LICENSE.md) and [research materials](insights/LICENSE.md),
+including the published [report downloads](apps/landscape-web/public/reports),
+are licensed under [Creative Commons Attribution 4.0 International](LICENSE-CC-BY-4.0).
+You may share and adapt them, including for commercial use. Credit [Agentic AI Landscape](https://github.com/antgroup/agentic-ai-landscape)
+and any credited creators, link to [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+and indicate any changes.
+
+Third-party code, datasets, excerpts, fonts, and logos remain subject to their
+original terms. Follow any license or attribution notice supplied with the material.
+
 ## Initiated by communities
 
 <p align="center">

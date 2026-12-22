@@ -1,0 +1,30 @@
+insights/LICENSE.md
+  s_a73ed768c3caa9::t_1794912d0f7fea 1-10
+README.md
+  s_a73ed768c3caa9::t_1794912d0f7fea 59-73
+LICENSE
+  s_a73ed768c3caa9::t_1794912d0f7fea 1-202
+LICENSE-CC-BY-4.0
+  s_a73ed768c3caa9::t_1794912d0f7fea 1-395
+data/LICENSE.md
+  s_a73ed768c3caa9::t_1794912d0f7fea 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "13712ddf024090028a7016ce8e3b5689a6c5b68a",
+  "prompts": {},
+  "sessions": {
+    "s_a73ed768c3caa9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019fa7aa-79db-7182-93e8-59f93556d41d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "xiaoya <xiaxiaoya.xxy@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1794912d0f7fea": 21
+  }
+}

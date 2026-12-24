@@ -1,0 +1,43 @@
+apps/landscape-web/lib/server/landscape2-live.ts
+  s_53b71345dfe42c::t_f7c7209ad19683 183-187
+  s_53b71345dfe42c::t_f8096e0067917d 137-142
+  s_53b71345dfe42c::t_e5e757308eface 6,8,111,157-165,170-171,231-244,256
+apps/landscape-web/app/api/landscape-live/data/[...resource]/route.ts
+  s_53b71345dfe42c::t_e5e757308eface 1,8,10-11,15
+apps/landscape-web/public/landscape2-opendigger.js
+  s_53b71345dfe42c::t_e0dcaa4fe1a88e 43-62,87-88,90-93,95-96,105-109
+apps/landscape-web/app/api/landscape-live/shell/route.ts
+  s_53b71345dfe42c::t_e5e757308eface 1,5-7
+apps/landscape-web/landscape2/README.md
+  s_53b71345dfe42c::t_f8096e0067917d 37,39,41
+apps/landscape-web/app/api/landscape-live/activity/[category]/[subcategory]/route.ts
+  s_53b71345dfe42c::t_e0dcaa4fe1a88e 1-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "97139e859eac8192a7ece8321e2e730a5fb64584",
+  "prompts": {},
+  "sessions": {
+    "s_53b71345dfe42c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a23e-6a07-78a2-bcf0-0e8ca625e387",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "xiaoya <xiaxiaoya.xxy@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_23f85ac151a8ab": 1,
+    "t_5d4b525948f31c": 1,
+    "t_8d9e77de2b83ed": 1,
+    "t_900a3ac1be5fa8": 1,
+    "t_9841114c77b0a0": 1,
+    "t_b3227c098f3ea8": 1,
+    "t_e0dcaa4fe1a88e": 4,
+    "t_e5e757308eface": 4,
+    "t_f7c7209ad19683": 5,
+    "t_f8096e0067917d": 4
+  }
+}

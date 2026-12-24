@@ -34,11 +34,11 @@ MCP uses the existing protocol organization label, not the single MCP Servers re
 
 The project dialog loads Profile, monthly metrics and repository information independently. Profile data already present in the homepage dataset is shown immediately. Browser session caching, server request coalescing and CDN caching reduce repeat requests; failed repository lookups offer a retry.
 
-Visible tiles also request a lightweight latest-commit check, limited to three concurrent requests and cached daily. When the representative repository's default branch has no commit within 365 days, the tile shows Inactive and the last commit date. An unavailable or failed lookup stays unknown and never produces an inactive label. This measures the linked representative repository, not every repository in a project organization.
+Visible tiles share one latest-commit request per primary subcategory, with two groups in flight per browser and four lookups in parallel per group. Complete groups are cached at the CDN for a day, partial groups for an hour. A failed group is never cached. When the representative repository's default branch has no commit within 365 days, the tile shows Inactive and the last commit date. A missing date stays unknown. This measures the linked representative repository only.
 
-Taxonomy and assembled datasets have five-minute cache windows. Monthly detail metrics have a one-day revalidation window; repository details use shorter caches. See the API route for exact response lifetimes. Upstream updates therefore need no CSV refresh or website rebuild, but they are not guaranteed to appear instantly.
+In production, the Next.js data cache shares the assembled OpenDigger inventory across instances with hourly revalidation. The deployment commit scopes this cache so curation changes take effect on deploy. Successful public shell and data responses have a five-minute CDN cache window with background revalidation. The shell and base data share one rendering per in-memory dataset. Development skips the shared inventory cache. Monthly detail metrics revalidate daily. Updates need no CSV refresh or website rebuild and can take time to appear.
 
-Logos normally use OpenDigger artwork, with GitHub avatars or named fallbacks when artwork is unavailable. The upstream JavaScript and CSS bundles are not patched.
+The interactive grid loads OpenDigger artwork directly. Missing images use the same-origin logo route, which also serves the named fallbacks, standalone embeds and API clients. The upstream JavaScript and CSS bundles are unchanged.
 
 ## Shell build versus live inventory
 

@@ -1,10 +1,10 @@
-import { applyLandscape2Datasets, getLandscape2Datasets, readLandscape2Shell } from "@/lib/server/landscape2-live";
+import { getLandscape2Datasets, landscapeCacheControl, renderLandscape2Shell } from "@/lib/server/landscape2-live";
 
 export async function GET() {
   try {
-    const [dataset, shell] = await Promise.all([getLandscape2Datasets(), readLandscape2Shell()]);
-    return new Response(applyLandscape2Datasets(shell, dataset).html, {
-      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+    const { html } = await renderLandscape2Shell(await getLandscape2Datasets());
+    return new Response(html, {
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": landscapeCacheControl },
     });
   } catch (error) {
     console.error("Live landscape2 shell unavailable", error);

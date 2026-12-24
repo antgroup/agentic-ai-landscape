@@ -40,9 +40,26 @@
   const sectionUrl = (project, section) =>
     `/api/landscape-live/project/${project.path}?month=${encodeURIComponent(month)}&section=${section}`;
 
-  // Check only tiles entering the viewport, with bounded concurrency. A failed
-  // lookup is unknown, never evidence of inactivity. Reuse daily cached dates.
-  const activityById = new Map();
+  // Normal logos load directly from OpenDigger. Try the same-origin fallback
+  // once before landscape2 replaces a missing image with its generic icon.
+  const logoFallbacks = new Map();
+  for (const { logo, open_digger: project } of itemsByName.values()) {
+    if (project?.path && logo === `https://oss.open-digger.cn/logos/${project.path}.png`) {
+      logoFallbacks.set(logo, `/api/landscape-live/logo/${project.path}?v=4`);
+    }
+  }
+  document.addEventListener("error", (event) => {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement)) return;
+    const fallback = logoFallbacks.get(image.src);
+    if (!fallback) return;
+    event.stopPropagation();
+    image.src = fallback;
+  }, true);
+
+  // Request each visible primary subcategory once. Results are keyed by label
+  // so repeated tiles and cross-category projects share their status.
+  const activityByPath = new Map();
   const observedTiles = new WeakSet();
   const activityQueued = new Set();
   const activityQueue = [];
@@ -67,14 +84,16 @@
     tile.append(caption);
   }
   function drainActivity() {
-    while (activityRequests < 3 && activityQueue.length) {
-      const item = activityQueue.shift();
+    while (activityRequests < 2 && activityQueue.length) {
+      const group = activityQueue.shift();
       activityRequests++;
-      load(sectionUrl(item.open_digger, 'activity'), ({ activity }) => {
-        if (!activity?.latestCommitAt) return;
-        activityById.set(item.id, activity);
+      load(`/api/landscape-live/activity/${group}`, (dates) => {
+        for (const [path, activity] of Object.entries(dates)) {
+          if (activity?.latestCommitAt) activityByPath.set(path, activity);
+        }
         document.querySelectorAll('main [role="listitem"]').forEach((tile) => {
-          if (tileItem(tile)?.id === item.id) showActivity(tile, activity);
+          const path = tileItem(tile)?.open_digger?.path;
+          if (dates[path]?.latestCommitAt) showActivity(tile, dates[path]);
         });
       }).catch(() => {}).finally(() => { activityRequests--; drainActivity(); });
     }
@@ -83,10 +102,11 @@
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       activityObserver.unobserve(entry.target);
-      const item = tileItem(entry.target);
-      if (!item?.open_digger?.path) continue;
-      if (activityById.has(item.id)) showActivity(entry.target, activityById.get(item.id));
-      else if (!activityQueued.has(item.id)) { activityQueued.add(item.id); activityQueue.push(item); }
+      const project = tileItem(entry.target)?.open_digger;
+      const group = project?.activityGroup;
+      if (!group || !project.path) continue;
+      if (activityByPath.has(project.path)) showActivity(entry.target, activityByPath.get(project.path));
+      else if (!activityQueued.has(group)) { activityQueued.add(group); activityQueue.push(group); }
     }
     drainActivity();
   }, { rootMargin: '120px' }) : null;
@@ -111,17 +131,6 @@
   }
 
   const projectTile = (target) => target instanceof Element ? target.closest('main [role="listitem"]') : null;
-  let hoverTimer;
-  document.addEventListener("pointerover", (event) => {
-    const tile = projectTile(event.target);
-    if (!tile || event.pointerType !== "mouse" || projectTile(event.relatedTarget) === tile) return;
-    clearTimeout(hoverTimer);
-    hoverTimer = setTimeout(() => prefetch(tile), 120);
-  });
-  document.addEventListener("pointerout", (event) => {
-    const tile = projectTile(event.target);
-    if (tile && projectTile(event.relatedTarget) !== tile) clearTimeout(hoverTimer);
-  });
   for (const event of ["focusin", "pointerdown"]) document.addEventListener(event, (e) => {
     const tile = projectTile(e.target);
     if (tile) prefetch(tile);

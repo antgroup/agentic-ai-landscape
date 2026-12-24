@@ -3,7 +3,9 @@ import ecosystem from "../../../../data/landscape-ecosystem.json";
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { unstable_cache } from "next/cache";
 import displayExclusions from "@/landscape2/display-exclusions.json";
+import projectOverrides from "@/landscape2/project-overrides.json";
 import type { OpenDiggerLandscape } from "@/lib/opendigger-landscape-types";
 import { getLocalLandscapeProject, getOpenDiggerLandscape, isAntGroupLandscapeProject, isProjectLabel } from "./opendigger-landscape";
 
@@ -106,6 +108,7 @@ export function buildDatasets(data: OpenDiggerLandscape) {
       annotations,
       open_digger: {
         ...(labelPath ? { path: labelPath } : {}),
+        activityGroup: `${slug(primary.category)}/${slug(primary.subcategory)}`,
         participants: project.participants,
         openrank: project.openrank,
         profile: project.profile,
@@ -131,7 +134,12 @@ export function buildDatasets(data: OpenDiggerLandscape) {
   } };
   const baseItems = items.map((item) => ({
     id: item.id, category: item.category, subcategory: item.subcategory, name: item.name, displayOrder: item.displayOrder,
-    logo: item.logo, oss: item.oss, maturity: item.maturity, description: item.description,
+    // Only the interactive grid has the client-side image fallback. Preserve
+    // same-origin logo URLs for standalone embeds and external API consumers.
+    logo: item.open_digger.path && item.logo.startsWith("api/landscape-live/logo/") &&
+      !Object.hasOwn(projectOverrides.namedLogoFallbacks, item.open_digger.path)
+      ? `https://oss.open-digger.cn/logos/${item.open_digger.path}.png` : item.logo,
+    oss: item.oss, maturity: item.maturity, description: item.description,
     additional_categories: item.additional_categories, open_digger: item.open_digger, featured: item.featured, antGroup: item.antGroup,
   }));
   const apiItems = items.map((item) => ({
@@ -146,11 +154,21 @@ export function buildDatasets(data: OpenDiggerLandscape) {
   return { dataParts, full: { items }, stats, apiItems, banner };
 }
 
+// Share the resolved public inventory across cold instances and routes. Cache
+// only the upstream inputs, not the larger duplicated UI and API payloads.
+const readInventory = unstable_cache(async () => {
+  const inventory = await getOpenDiggerLandscape();
+  if (!inventory.groups) throw new Error("Landscape classification is temporarily unavailable");
+  return inventory;
+}, ["landscape-inventory-v1", process.env.VERCEL_GIT_COMMIT_SHA ?? "local"], { revalidate: 3600 });
+
+export const landscapeCacheControl = "public, max-age=0, s-maxage=300, stale-while-revalidate=3600";
 let cached: { expires: number; promise: Promise<ReturnType<typeof buildDatasets>> } | undefined;
 
 export function getLandscape2Datasets() {
   if (cached && cached.expires > Date.now()) return cached.promise;
-  const promise = getOpenDiggerLandscape().then(buildDatasets).catch((error: unknown) => {
+  const inventory = process.env.NODE_ENV === "development" ? getOpenDiggerLandscape() : readInventory();
+  const promise = inventory.then(buildDatasets).catch((error: unknown) => {
     if (cached?.promise === promise) cached = undefined;
     throw error;
   });
@@ -162,7 +180,11 @@ export function getLandscape2Json(dataset: Awaited<ReturnType<typeof getLandscap
   const { full, stats, apiItems, dataParts } = dataset;
   const [kind, ...rest] = resource;
   if (resource.length === 1) {
-    if (kind === "full.json") return full;
+    // landscape2 replaces the initial grid with full.json when search loads.
+    // Keep the same image URLs to avoid a second download through the proxy.
+    if (kind === "full.json") return {
+      items: full.items.map((item, index) => ({ ...item, logo: dataParts.items[index].logo })),
+    };
     if (kind === "stats.json") return stats;
     const view = /^embed_(full_)?(category|maturity)_(.+)\.json$/.exec(kind);
     if (!view) return null;
@@ -206,6 +228,20 @@ export function readLandscape2Shell() {
   return readFile(path.join(process.cwd(), "public/landscape2/index.html"), "utf8");
 }
 
+const rendered = new WeakMap<ReturnType<typeof buildDatasets>, Promise<ReturnType<typeof applyLandscape2Datasets>>>();
+
+export function renderLandscape2Shell(dataset: ReturnType<typeof buildDatasets>) {
+  let result = rendered.get(dataset);
+  if (!result) {
+    result = readLandscape2Shell().then((html) => applyLandscape2Datasets(html, dataset)).catch((error) => {
+      rendered.delete(dataset);
+      throw error;
+    });
+    rendered.set(dataset, result);
+  }
+  return result;
+}
+
 export function applyLandscape2Datasets(html: string, dataset: Awaited<ReturnType<typeof getLandscape2Datasets>>) {
   const match = html.match(baseAssignment);
   if (!match || !statsAssignment.test(html) || !html.includes("</head>")) throw new Error("Unexpected landscape2 shell format");
@@ -217,6 +253,6 @@ export function applyLandscape2Datasets(html: string, dataset: Awaited<ReturnTyp
     base,
     html: html.replace(baseAssignment, () => `window.baseDS = ${scriptJson(base)};`)
       .replace(statsAssignment, () => `window.statsDS = ${scriptJson(dataset.stats)};`)
-      .replace("</head>", '<link rel="stylesheet" href="/landscape2-opendigger.css?v=6"><script src="/landscape2-opendigger.js?v=7" defer></script></head>'),
+      .replace("</head>", '<link rel="stylesheet" href="/landscape2-opendigger.css?v=6"><script src="/landscape2-opendigger.js?v=8" defer></script></head>'),
   };
 }
